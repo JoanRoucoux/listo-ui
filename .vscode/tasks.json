@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "pnpm: storybook",
+      "type": "shell",
+      "command": "pnpm run start",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "pnpm: test",
+      "type": "shell",
+      "command": "pnpm run test",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

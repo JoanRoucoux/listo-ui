@@ -1,0 +1,8 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["./*.ts", "../projects/ui/**/*.ts"],
+  "exclude": ["../projects/ui/**/*.spec.ts", "../projects/ui/src/test-setup.ts"]
+}
