@@ -1,0 +1,11 @@
+/.angular
+/coverage
+/dist
+/storybook-static
+node_modules
+
+/.generator/templates
+
+pnpm-lock.yaml
+
+CHANGELOG.md

@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/lib",
+    "rootDir": ".",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "inlineSources": true,
+    "types": []
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["docs", "styles", "src/test-setup.ts", "**/*.spec.ts", "**/*.stories.ts"]
+}

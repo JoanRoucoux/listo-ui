@@ -1,0 +1,11 @@
+{
+  "starter": "angular-starter-ui",
+  "template": "https://github.com/JoanRoucoux/angular-starter-ui.git",
+  "ref": null,
+  "modules": [],
+  "tokens": {
+    "appName": "listo-ui",
+    "title": "Listo UI"
+  },
+  "generatedAt": "2026-12-20T20:20:19.700Z"
+}

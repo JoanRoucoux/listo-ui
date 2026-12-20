@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Storybook",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "pnpm: storybook",
+      "url": "http://localhost:6006/"
+    }
+  ]
+}
