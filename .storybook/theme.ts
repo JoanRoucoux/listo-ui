@@ -2,26 +2,26 @@ import { type ThemeVars, create } from 'storybook/theming';
 
 const PALETTE = {
   light: {
-    background: '#ffffff',
-    foreground: '#09090b',
-    card: '#ffffff',
-    elevated: '#f4f4f5',
-    border: '#e4e4e7',
-    mutedForeground: '#71717a',
-    primary: '#18181b',
+    background: '#f5f0e7',
+    foreground: '#1b1813',
+    card: '#fefdfb',
+    elevated: '#efe6d8',
+    border: '#d8d0c3',
+    mutedForeground: '#655c54',
+    primary: '#d3036a',
   },
   dark: {
-    background: '#09090b',
-    foreground: '#fafafa',
-    card: '#0d0d0f',
-    elevated: '#27272a',
-    border: '#27272a',
-    mutedForeground: '#a1a1aa',
-    primary: '#fafafa',
+    background: '#1b1813',
+    foreground: '#f5f0e7',
+    card: '#27221c',
+    elevated: '#27221c',
+    border: '#3a342c',
+    mutedForeground: '#b0aaa1',
+    primary: '#d3036a',
   },
 } as const;
 
-const FONT_BASE = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
+const FONT_BASE = "'Sofia Sans', system-ui, sans-serif";
 const FONT_CODE = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 export const storybookTheme = (scheme: 'light' | 'dark'): ThemeVars => {
@@ -61,7 +61,7 @@ export const storybookTheme = (scheme: 'light' | 'dark'): ThemeVars => {
     inputTextColor: palette.foreground,
     inputBorderRadius: 6,
 
-    brandTitle: 'UI library',
+    brandTitle: 'Listo UI',
     brandUrl: './',
   });
 };

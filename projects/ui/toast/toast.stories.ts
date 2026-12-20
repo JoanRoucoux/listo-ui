@@ -1,0 +1,113 @@
+import { AISLE_KEYS, type Aisle } from '@joanroucoux/listo-ui/aisle-tag';
+import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
+import { expect, fn, userEvent, within } from 'storybook/test';
+
+import { TOAST_WHO_TONES, type ToastWhoTone, UiToast } from './toast';
+
+type ToastArgs = {
+  who: string | undefined;
+  whoTone: ToastWhoTone;
+  title: string;
+  detail: string | undefined;
+  aisle: Aisle | undefined;
+  aisleName: string | undefined;
+  floating: boolean;
+  closable: boolean;
+  closeLabel: string;
+  closed: () => void;
+};
+
+const meta: Meta<ToastArgs> = {
+  title: 'Feedback/Toast',
+  parameters: {
+    docs: {
+      description: {
+        component: `The die-cut notification card that says who did what on the shared list, for example "Sam a pris Beurre doux".
+
+#### When to use
+
+* A household member took or added an item while you are on the list.
+* A passing message with an optional aisle: the aisle name comes from the aisle list and always shows next to its colour.
+
+#### When not to use
+
+* For a persistent state of the whole list: use the course banner.
+* For a form or sign-in problem: use an alert.
+
+#### Accessibility
+
+* The element is a live region (\`role="status"\`) that exists before its content is rendered, so a screen reader announces the message politely when it appears.
+* The close button (\`closable\`) is a 44px target named by \`closeLabel\`. Remove the toast yourself on \`closed\`, and after a delay that leaves time to read it.`,
+      },
+    },
+  },
+  decorators: [
+    moduleMetadata({ imports: [UiToast] }),
+    (story) => ({ ...story(), template: `<div class="relative h-40">${story().template}</div>` }),
+  ],
+  render: (args) => ({
+    props: args,
+    template: `<ui-toast [who]="who" [whoTone]="whoTone" [title]="title" [detail]="detail" [aisle]="aisle" [aisleName]="aisleName" [floating]="floating" [closable]="closable" [closeLabel]="closeLabel" (closed)="closed()" />`,
+  }),
+  args: {
+    who: 'Sam',
+    whoTone: 'other',
+    title: 'Sam a pris Beurre doux',
+    detail: "à l'instant",
+    aisle: 'r-frais',
+    aisleName: undefined,
+    floating: false,
+    closable: true,
+    closeLabel: 'Fermer',
+    closed: fn(),
+  },
+  argTypes: {
+    who: { control: 'text', description: 'Name of the person: its initial fills the avatar.' },
+    whoTone: { control: 'select', options: [...TOAST_WHO_TONES], description: 'Self is the signed-in person.' },
+    title: { control: 'text', description: 'First line.' },
+    detail: { control: 'text', description: 'Second line, muted, after the aisle name.' },
+    aisle: {
+      control: 'select',
+      options: [undefined, ...AISLE_KEYS],
+      description: 'Aisle token: draws its dot and name.',
+    },
+    aisleName: { control: 'text', description: 'Overrides the aisle name.' },
+    floating: { control: 'boolean', description: 'Absolute at the top of the nearest positioned parent.' },
+    closable: { control: 'boolean', description: 'Shows the close button.' },
+    closeLabel: { control: 'text', description: 'Accessible name of the close button.' },
+    closed: { action: 'closed', table: { disable: true } },
+  },
+};
+
+export default meta;
+type Story = StoryObj<ToastArgs>;
+
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByRole('status')).toHaveTextContent('Sam a pris Beurre doux');
+  },
+};
+
+export const FromYou: Story = {
+  args: { who: 'Alex', whoTone: 'self', title: 'Vous avez ajouté Pâtes complètes', aisle: 'r-epi', detail: undefined },
+};
+
+export const Plain: Story = {
+  args: { who: undefined, aisle: undefined, detail: 'Liste mise à jour', closable: false },
+};
+
+export const Floating: Story = {
+  args: { floating: true },
+};
+
+export const EmitsClosed: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(await canvas.findByRole('button', { name: 'Fermer' }));
+
+    await expect(args.closed).toHaveBeenCalledTimes(1);
+  },
+};

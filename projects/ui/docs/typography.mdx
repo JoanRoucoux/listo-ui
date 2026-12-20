@@ -4,62 +4,185 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Typography
 
-The library does not ship fonts: it relies on the host's system font stack, applied on `body` by the consuming
-application (Storybook does the same in `.storybook/preview.css`):
+Two faces, self-hosted as WOFF2 in the Latin subset, which covers French accents, the ligature oe and the narrow no-break space:
 
-```css
-font-family:
-  ui-sans-serif,
-  system-ui,
-  -apple-system,
-  'Segoe UI',
-  sans-serif;
-```
+- **Bowlby One SC** (weight 400, `--font-display`) for titles, aisle names and counter figures only.
+- **Sofia Sans** (variable, weights 400 to 800, `--font-body`) for everything else, at 600 to 800.
 
-## Sizes
+Both are licensed under the SIL Open Font License 1.1. The library ships them in `styles/fonts/` with `styles/fonts.css`, which the consuming application loads itself (see the setup in the overview).
 
-Components use the default Tailwind type scale:
+## Text styles
+
+A text style is a `type-*` class that sets the family, size, line height and weight together. It wins over utilities: never stack `font-bold` or a text size on it, pick another style. Numbers that change use tabular figures (`tabular-nums`).
 
 <table style={{ width: '100%' }}>
   <thead>
     <tr>
-      <th style={{ textAlign: 'left' }}>Usage</th>
       <th style={{ textAlign: 'left' }}>Class</th>
+      <th style={{ textAlign: 'left' }}>Size / line / weight</th>
+      <th style={{ textAlign: 'left' }}>Usage</th>
       <th style={{ textAlign: 'left' }}>Sample</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>
-        Badges, small buttons (<code>sm</code>)
+        <code>type-hero</code>
       </td>
+      <td>64px / 1 / 400</td>
+      <td>Connexion logo, Recap figure. One per screen.</td>
       <td>
-        <code>text-xs</code>
-      </td>
-      <td>
-        <span className="text-xs">Sample</span>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        Buttons (<code>md</code>), inputs
-      </td>
-      <td>
-        <code>text-sm</code>
-      </td>
-      <td>
-        <span className="text-sm">Sample</span>
+        <span className="type-hero">Dans quel rayon ?</span>
       </td>
     </tr>
     <tr>
       <td>
-        Large buttons (<code>lg</code>), body text
+        <code>type-hero-s</code>
       </td>
+      <td>48px / 1 / 400</td>
+      <td>Hero figures of Terminer, Carnet, Cuisine.</td>
       <td>
-        <code>text-base</code>
+        <span className="type-hero-s">Dans quel rayon ?</span>
       </td>
+    </tr>
+    <tr>
       <td>
-        <span className="text-base">Sample</span>
+        <code>type-title</code>
+      </td>
+      <td>30px / 1 / 400</td>
+      <td>Page title (h1) and the counter figure.</td>
+      <td>
+        <span className="type-title">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-title-s</code>
+      </td>
+      <td>26px / 1.05 / 400</td>
+      <td>Sheet title.</td>
+      <td>
+        <span className="type-title-s">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-section</code>
+      </td>
+      <td>20px / 1.1 / 400</td>
+      <td>Section title (h2) and aisle band names.</td>
+      <td>
+        <span className="type-section">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-aisle-s</code>
+      </td>
+      <td>16px / 1.1 / 400</td>
+      <td>Aisle group names inside sheets and the recipe card.</td>
+      <td>
+        <span className="type-aisle-s">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-brand</code>
+      </td>
+      <td>18px / 1 / 400</td>
+      <td>The Listo logo pill.</td>
+      <td>
+        <span className="type-brand">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-item</code>
+      </td>
+      <td>18px / 1.2 / 800</td>
+      <td>Item names, row labels, question headings.</td>
+      <td>
+        <span className="type-item">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-button</code>
+      </td>
+      <td>18px / 1 / 800</td>
+      <td>Large button labels.</td>
+      <td>
+        <span className="type-button">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-button-s</code>
+      </td>
+      <td>16px / 1 / 800</td>
+      <td>Compact button and chip labels.</td>
+      <td>
+        <span className="type-button-s">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-body</code>
+      </td>
+      <td>16px / 1.4 / 600</td>
+      <td>Running text, descriptions, recipe steps.</td>
+      <td>
+        <span className="type-body">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-meta</code>
+      </td>
+      <td>15px / 1.3 / 700</td>
+      <td>Subtitles, presence lines, quantities beside names.</td>
+      <td>
+        <span className="type-meta">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-label</code>
+      </td>
+      <td>15px / 1 / 800</td>
+      <td>Short labels on a fill: counter label, course banner line, badge figures, sticker names.</td>
+      <td>
+        <span className="type-label">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-small</code>
+      </td>
+      <td>14px / 1.3 / 600</td>
+      <td>Secondary lines: "Ajouté par", recipe origin, hints.</td>
+      <td>
+        <span className="type-small">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-badge</code>
+      </td>
+      <td>13px / 1 / 800</td>
+      <td>Text inside badges and small pills.</td>
+      <td>
+        <span className="type-badge">Dans quel rayon ?</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>type-tab</code>
+      </td>
+      <td>12px / 1 / 700</td>
+      <td>Tab bar labels.</td>
+      <td>
+        <span className="type-tab">Dans quel rayon ?</span>
       </td>
     </tr>
   </tbody>
@@ -67,4 +190,4 @@ Components use the default Tailwind type scale:
 
 ## Radius
 
-Two radii are used across the system: `rounded-md` (buttons, inputs, cards) and `rounded-full` (badges, avatars).
+Every radius is a token: `--radius-pill` for buttons, chips and the tab bar, `--radius-card` (20px) for cards and bands, `--radius-tile` (16px) for fields, toasts and banners, `--radius-sheet` (32px) for sheet tops, `--radius-round` for avatars and discs.

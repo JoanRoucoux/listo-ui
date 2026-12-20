@@ -16,7 +16,7 @@
     "importHelpers": true,
     "target": "ES2022",
     "module": "preserve",
-    "paths": { "listo-ui/*": ["./projects/ui/*"] }
+    "paths": { "@joanroucoux/listo-ui/*": ["./projects/ui/*"] }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

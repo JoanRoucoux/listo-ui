@@ -1,47 +1,33 @@
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { UiInput, UiTextarea } from './input';
+import { UiInput } from './input';
 
 describe('UiInput', () => {
   it('styles the native input and accepts typing', async () => {
-    const user = userEvent.setup();
-    await render('<input uiInput aria-label="Email" />', { imports: [UiInput] });
+    await render('<input ui-input aria-label="Courses" />', { imports: [UiInput] });
 
-    const input = screen.getByRole('textbox', { name: 'Email' });
-    expect(input).toHaveClass('border-(--input)');
+    const input = screen.getByRole('textbox', { name: 'Courses' });
 
-    await user.type(input, 'jane@example.com');
-    expect(input).toHaveValue('jane@example.com');
+    expect(input).toHaveClass('type-item', 'bg-transparent', 'outline-transparent');
+
+    await userEvent.type(input, 'Lait');
+
+    expect(input).toHaveValue('Lait');
   });
 
-  it('keeps the native disabled behavior', async () => {
-    await render('<input uiInput aria-label="Email" disabled />', { imports: [UiInput] });
-
-    expect(screen.getByRole('textbox', { name: 'Email' })).toBeDisabled();
-  });
-
-  it('carries the variant that styles the border from aria-invalid, only effective when the attribute is set', async () => {
-    await render('<input uiInput aria-label="Valid" /><input uiInput aria-label="Invalid" aria-invalid="true" />', {
+  it('turns autocomplete off by default and keeps an explicit one', async () => {
+    await render('<input ui-input aria-label="Un" /><input ui-input aria-label="Deux" autocomplete="email" />', {
       imports: [UiInput],
     });
 
-    const valid = screen.getByRole('textbox', { name: 'Valid' });
-    const invalid = screen.getByRole('textbox', { name: 'Invalid' });
-    expect(valid).toBeValid();
-    expect(invalid).toBeInvalid();
-    expect(valid).toHaveClass('aria-invalid:border-(--destructive)');
-    expect(invalid).toHaveClass('aria-invalid:border-(--destructive)');
+    expect(screen.getByRole('textbox', { name: 'Un' })).toHaveAttribute('autocomplete', 'off');
+    expect(screen.getByRole('textbox', { name: 'Deux' })).toHaveAttribute('autocomplete', 'email');
   });
 
-  it('styles the native textarea and accepts typing', async () => {
-    const user = userEvent.setup();
-    await render('<textarea uiTextarea aria-label="Notes"></textarea>', { imports: [UiTextarea] });
+  it('keeps the native disabled behavior', async () => {
+    await render('<input ui-input aria-label="Courses" disabled />', { imports: [UiInput] });
 
-    const textarea = screen.getByRole('textbox', { name: 'Notes' });
-    expect(textarea).toHaveClass('border-(--input)', 'min-h-24');
-
-    await user.type(textarea, 'hello');
-    expect(textarea).toHaveValue('hello');
+    expect(screen.getByRole('textbox', { name: 'Courses' })).toBeDisabled();
   });
 });
