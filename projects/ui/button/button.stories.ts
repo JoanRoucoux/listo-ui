@@ -1,3 +1,4 @@
+import { ICON_NAMES, type IconName } from '@joanroucoux/listo-ui/icon';
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
@@ -6,65 +7,63 @@ import { BUTTON_SIZES, BUTTON_VARIANTS, type ButtonSize, type ButtonVariant, UiB
 type ButtonArgs = {
   variant: ButtonVariant;
   size: ButtonSize;
+  block: boolean;
+  icon: IconName | undefined;
   disabled: boolean;
   label: string;
   onClick: () => void;
 };
 
 const meta: Meta<ButtonArgs> = {
-  title: 'Inputs/Button',
+  title: 'Actions/Button',
   parameters: {
     docs: {
       description: {
-        component: `Clickable element that triggers an action. Its variant tells the user how consequential the action is.
+        component: `The pill for every action a person triggers, from the pink primary at the bottom of a screen to a compact outline action in a row.
 
 #### When to use
 
-* For any action taken on the current screen: saving a draft, opening a dialog, deleting a record.
-* On an \`<a>\`, only for a navigation the browser performs itself, such as a file download.
+* \`primary\` for the main action of a screen or sheet, \`secondary\` for the alternative next to it, \`ink\` for a strong action that is not "act", \`mark\` for a "done" action.
+* On an \`<a ui-button>\` for navigation that looks like a button.
 
 #### When not to use
 
-* For ordinary navigation between screens. A link should look like a link.
-* More than one \`primary\` per screen. If every action is emphasized, none of them is.
-* For a destructive action without a confirmation step.
+* More than one \`primary\` per screen or sheet: pink means act, nothing else.
+* For an icon alone: use an icon button. For a filter or a toggle: use a chip.
+* With a label such as "OK": repeat the action with its object, "Ajouter 6 articles".
 
 #### Accessibility
 
-* A \`<button>\` gets focus, activation with Enter or Space and the disabled state from the platform.
-* An \`<a ui-button>\` activates with Enter only, is focusable only with an \`href\`, and has no disabled state: remove the \`href\` to disable it, and do not style it as disabled.
-* A button needs a visible text or an \`aria-label\`.`,
+* A \`<button>\` gets focus, activation with Enter and Space and the disabled state from the platform, and is a plain button unless you set \`type\`.
+* An \`<a ui-button>\` has no disabled state: remove its \`href\` and set \`aria-disabled="true"\`.
+* The icon is decorative: the label stays visible, so the width does not jump.`,
       },
     },
   },
   decorators: [moduleMetadata({ imports: [UiButton] })],
   render: (args) => ({
     props: args,
-    template: `<button ui-button [variant]="variant" [size]="size" [disabled]="disabled" (click)="onClick()">{{ label }}</button>`,
+    template: `<button ui-button [variant]="variant" [size]="size" [block]="block" [icon]="icon" [disabled]="disabled" (click)="onClick()">{{ label }}</button>`,
   }),
   args: {
     variant: 'primary',
-    size: 'md',
+    size: 'l',
+    block: false,
+    icon: undefined,
     disabled: false,
-    label: 'Button',
+    label: 'Terminer les courses',
     onClick: fn(),
   },
   argTypes: {
     variant: {
       control: 'select',
       options: [...BUTTON_VARIANTS],
-      description:
-        'How much emphasis the action carries: primary for the expected action, destructive for an irreversible one.',
+      description: 'Primary (pink) acts, secondary is outlined, ink is a strong neutral, mark (lime) means done.',
     },
-    size: {
-      control: 'select',
-      options: [...BUTTON_SIZES],
-      description: 'Height and padding of the button.',
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Native disabled attribute: the button leaves the tab order instead of only looking inactive.',
-    },
+    size: { control: 'select', options: [...BUTTON_SIZES], description: 'Large is 58px, medium is 44px.' },
+    block: { control: 'boolean', description: 'Full width.' },
+    icon: { control: 'select', options: [undefined, ...ICON_NAMES], description: 'Leading icon name.' },
+    disabled: { control: 'boolean', description: 'Native disabled attribute: dimmed, out of the tab order.' },
     label: { control: 'text', description: 'Story-only text projected inside the button.' },
     onClick: { action: 'onClick', table: { disable: true } },
   },
@@ -73,26 +72,26 @@ const meta: Meta<ButtonArgs> = {
 export default meta;
 type Story = StoryObj<ButtonArgs>;
 
-export const Primary: Story = {};
+export const Default: Story = {};
 
 export const Secondary: Story = {
-  args: { variant: 'secondary' },
+  args: { variant: 'secondary', label: 'Garder sur la liste' },
 };
 
-export const Destructive: Story = {
-  args: { variant: 'destructive' },
+export const Ink: Story = {
+  args: { variant: 'ink', label: 'Cuisiner' },
 };
 
-export const Ghost: Story = {
-  args: { variant: 'ghost' },
+export const Mark: Story = {
+  args: { variant: 'mark', label: "J'ai cuisiné" },
 };
 
-export const Small: Story = {
-  args: { size: 'sm' },
+export const WithIcon: Story = {
+  args: { size: 'm', variant: 'secondary', icon: 'plus', label: 'Ajouter' },
 };
 
-export const Large: Story = {
-  args: { size: 'lg' },
+export const Block: Story = {
+  args: { block: true },
 };
 
 export const Disabled: Story = {
@@ -102,16 +101,16 @@ export const Disabled: Story = {
 export const AsLink: Story = {
   render: (args) => ({
     props: args,
-    template: `<a ui-button [variant]="variant" [size]="size" href="data:text/plain;charset=utf-8,report" download="report.txt">{{ label }}</a>`,
+    template: `<a ui-button [variant]="variant" [size]="size" href="#recette">{{ label }}</a>`,
   }),
-  args: { label: 'Download report' },
+  args: { variant: 'ink', label: 'Cuisiner' },
 };
 
 export const EmitsClicks: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Button' }));
+    await userEvent.click(canvas.getByRole('button', { name: args.label }));
 
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },

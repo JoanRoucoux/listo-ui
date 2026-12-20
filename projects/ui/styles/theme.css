@@ -1,0 +1,193 @@
+@theme {
+  --ease-*: initial;
+}
+
+@utility type-hero {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 1;
+  font-weight: 400;
+}
+
+@utility type-hero-s {
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 400;
+}
+
+@utility type-title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 400;
+}
+
+@utility type-title-s {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.05;
+  font-weight: 400;
+}
+
+@utility type-section {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.1;
+  font-weight: 400;
+}
+
+@utility type-aisle-s {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.1;
+  font-weight: 400;
+}
+
+@utility type-brand {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+@utility type-item {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+@utility type-button {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+@utility type-button-s {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+@utility type-body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+@utility type-meta {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+@utility type-label {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+@utility type-small {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+@utility type-badge {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+@utility type-tab {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+@utility press {
+  transition:
+    translate var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+  &:active {
+    translate: 3px 4px;
+    box-shadow: var(--lift-press);
+  }
+}
+
+@utility slap {
+  animation: listo-slap var(--dur-short) var(--ease-out);
+}
+
+@utility drop {
+  animation: listo-drop var(--dur-short) var(--ease-out);
+}
+
+@utility rise {
+  animation: listo-rise var(--dur-short) var(--ease-out);
+}
+
+@utility glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes listo-slap {
+  from {
+    scale: 1.35;
+    opacity: 0.4;
+  }
+}
+
+@keyframes listo-drop {
+  from {
+    translate: 0 -24px;
+    opacity: 0.5;
+  }
+}
+
+@keyframes listo-rise {
+  from {
+    translate: 0 40px;
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press {
+    transition: none;
+  }
+  .slap,
+  .drop,
+  .rise {
+    animation: none;
+  }
+}
+
+@layer base {
+  :where(button, a, input, [role='button'], [tabindex]):focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  [data-theme] {
+    color: var(--ink);
+  }
+}

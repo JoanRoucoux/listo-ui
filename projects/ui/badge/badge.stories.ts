@@ -1,11 +1,16 @@
+import { AISLE_KEYS, type Aisle } from '@joanroucoux/listo-ui/aisle-tag';
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
 import { expect, within } from 'storybook/test';
 
-import { BADGE_VARIANTS, type BadgeVariant, UiBadge } from './badge';
+import { BADGE_SIZES, BADGE_TONES, type BadgeSize, type BadgeTone, UiBadge } from './badge';
 
 type BadgeArgs = {
-  variant: BadgeVariant;
-  label: string;
+  count: number | undefined;
+  done: boolean;
+  tone: BadgeTone;
+  size: BadgeSize;
+  aisle: Aisle | undefined;
+  label: string | undefined;
 };
 
 const meta: Meta<BadgeArgs> = {
@@ -13,66 +18,78 @@ const meta: Meta<BadgeArgs> = {
   parameters: {
     docs: {
       description: {
-        component: `Small status descriptor for a count, a state or a label.
+        component: `The small pill that carries a count or a check: the lime number of a recipe pill, the ink count of an aisle band.
 
 #### When to use
 
-* To tag an item with a short state: draft, new, archived.
-* To show a small count next to a label.
+* The ingredients still to take of a recipe, or a check once all are taken.
+* The count of an aisle band, with the aisle colour on the figure.
+* A neutral count on a card.
 
 #### When not to use
 
-* For an action: a badge is not interactive, use a button.
-* For a long sentence. A badge holds one or two words.
+* For a named aisle marker: use an aisle tag.
+* For a big number in a header: use a counter.
 
 #### Accessibility
 
-* A badge is plain text in a \`<ui-badge>\` element, read in the flow of the page.
-* Never rely on the variant color alone to carry the meaning: the text must say it too.`,
+* A bare number means nothing to a screen reader: give \`label\` whenever the badge stands alone, which makes it an image with that name.
+* The badge is never lifted, since it sits on a surface that already is.`,
       },
     },
   },
   decorators: [moduleMetadata({ imports: [UiBadge] })],
   render: (args) => ({
     props: args,
-    template: `<ui-badge [variant]="variant">{{ label }}</ui-badge>`,
+    template: `<ui-badge [count]="count" [done]="done" [tone]="tone" [size]="size" [aisle]="aisle" [label]="label" />`,
   }),
   args: {
-    variant: 'primary',
-    label: 'Badge',
+    count: 4,
+    done: false,
+    tone: 'mark',
+    size: 's',
+    aisle: undefined,
+    label: '4 ingrédients à prendre',
   },
   argTypes: {
-    variant: {
+    count: { control: 'number', description: 'The figure, in tabular numbers.' },
+    done: { control: 'boolean', description: 'Shows a check instead of the figure.' },
+    tone: {
       control: 'select',
-      options: [...BADGE_VARIANTS],
-      description: 'Visual weight of the badge: primary, secondary, destructive or outline.',
+      options: [...BADGE_TONES],
+      description: 'Mark (lime), ink (aisle ink) or card (outlined).',
     },
-    label: { control: 'text', description: 'Story-only text projected inside the badge.' },
+    size: { control: 'select', options: [...BADGE_SIZES], description: 'Height: 28px (s) or 32px (m).' },
+    aisle: {
+      control: 'select',
+      options: [undefined, ...AISLE_KEYS],
+      description: 'Aisle token name: on the ink tone the figure takes the aisle colour.',
+    },
+    label: { control: 'text', description: 'Accessible name: the badge becomes an image with that name.' },
   },
 };
 
 export default meta;
 type Story = StoryObj<BadgeArgs>;
 
-export const Primary: Story = {};
+export const Default: Story = {};
 
-export const Secondary: Story = {
-  args: { variant: 'secondary' },
+export const Done: Story = {
+  args: { done: true, label: 'Tous les ingrédients sont pris' },
 };
 
-export const Destructive: Story = {
-  args: { variant: 'destructive' },
+export const InkOnAisle: Story = {
+  args: { count: 5, tone: 'ink', size: 'm', aisle: 'r-frais', label: '5 articles à prendre' },
 };
 
-export const Outline: Story = {
-  args: { variant: 'outline' },
+export const Card: Story = {
+  args: { tone: 'card', label: '12 articles', count: 12 },
 };
 
-export const RendersContent: Story = {
-  args: { label: 'New' },
+export const ExposesItsLabel: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByText(args.label)).toBeVisible();
+    await expect(canvas.getByRole('img', { name: args.label })).toHaveTextContent('4');
   },
 };

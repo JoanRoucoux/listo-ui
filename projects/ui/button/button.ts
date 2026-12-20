@@ -1,39 +1,59 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, ElementRef, computed, inject, input } from '@angular/core';
 
-export const BUTTON_VARIANTS = ['primary', 'secondary', 'destructive', 'ghost'] as const;
+import { type IconName, UiIcon } from '@joanroucoux/listo-ui/icon';
+
+export const BUTTON_VARIANTS = ['primary', 'secondary', 'ink', 'mark'] as const;
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 
-export const BUTTON_SIZES = ['sm', 'md', 'lg'] as const;
+export const BUTTON_SIZES = ['l', 'm'] as const;
 export type ButtonSize = (typeof BUTTON_SIZES)[number];
 
 const BASE_CLASSES =
-  'cursor-pointer inline-flex items-center justify-center gap-2 rounded-md border border-transparent font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary) disabled:pointer-events-none disabled:opacity-50';
+  'inline-flex items-center justify-center gap-(--space-2) box-border rounded-(--radius-pill) whitespace-nowrap no-underline cursor-pointer select-none disabled:opacity-45 disabled:cursor-not-allowed aria-disabled:opacity-45 aria-disabled:cursor-not-allowed';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-(--primary) text-(--primary-foreground) hover:bg-(--primary)/90',
-  secondary: 'bg-(--secondary) text-(--secondary-foreground) hover:bg-(--secondary)/80',
-  destructive: 'bg-(--destructive) text-(--destructive-foreground) hover:bg-(--destructive)/95',
-  ghost: 'hover:bg-(--accent) hover:text-(--accent-foreground)',
+  primary: 'press bg-(--accent) text-(--accent-ink) shadow-(--lift-l)',
+  secondary: 'bg-transparent text-(--ink) shadow-(--outline) active:bg-(--paper-2)',
+  ink: 'press bg-(--ink) text-(--paper) shadow-(--lift-l)',
+  mark: 'press bg-(--mark) text-(--mark-ink) shadow-(--lift)',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs',
-  md: 'h-9 px-4 text-sm',
-  lg: 'h-10 px-6 text-base',
+  l: 'h-(--control-l) px-(--space-6) type-button',
+  m: 'h-(--control) px-(--space-4) type-button-s',
 };
+
+const BLOCK_CLASSES = 'w-full';
 
 @Component({
   selector: 'button[ui-button], a[ui-button]',
-  template: '<ng-content />',
+  imports: [UiIcon],
+  template: `
+    @if (icon(); as name) {
+      <ui-icon [name]="name" [size]="size() === 'l' ? 22 : 18" />
+    }
+    <span><ng-content /></span>
+  `,
   host: {
     '[class]': 'classes()',
   },
 })
 export class UiButton {
   readonly variant = input<ButtonVariant>('primary');
-  readonly size = input<ButtonSize>('md');
+  readonly size = input<ButtonSize>('l');
+  readonly block = input(false);
+  readonly icon = input<IconName>();
 
   protected readonly classes = computed(
-    () => `${BASE_CLASSES} ${VARIANT_CLASSES[this.variant()]} ${SIZE_CLASSES[this.size()]}`,
+    () =>
+      `${BASE_CLASSES} ${VARIANT_CLASSES[this.variant()]} ${SIZE_CLASSES[this.size()]}${this.block() ? ' ' + BLOCK_CLASSES : ''}`,
   );
+
+  constructor() {
+    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+    if (element.localName === 'button' && !element.hasAttribute('type')) {
+      element.setAttribute('type', 'button');
+    }
+  }
 }

@@ -1,61 +1,118 @@
 import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 
 import { type ButtonSize, type ButtonVariant, UiButton } from './button';
 
 describe('UiButton', () => {
   it('renders projected content on a native button', async () => {
-    await render('<button ui-button>Save</button>', { imports: [UiButton] });
+    await render('<button ui-button>Terminer les courses</button>', { imports: [UiButton] });
 
-    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Terminer les courses' })).toBeInTheDocument();
   });
 
-  it('applies the primary variant and medium size by default', async () => {
-    await render('<button ui-button>Save</button>', { imports: [UiButton] });
+  it('applies the primary variant and large size by default', async () => {
+    await render('<button ui-button>Ajouter</button>', { imports: [UiButton] });
 
-    expect(screen.getByRole('button', { name: 'Save' })).toHaveClass(
-      'bg-(--primary)',
-      'h-9',
-      'border',
-      'border-transparent',
+    expect(screen.getByRole('button', { name: 'Ajouter' })).toHaveClass(
+      'bg-(--accent)',
+      'press',
+      'h-(--control-l)',
+      'type-button',
     );
   });
 
   it.each<[ButtonVariant, string]>([
-    ['primary', 'bg-(--primary)'],
-    ['secondary', 'bg-(--secondary)'],
-    ['destructive', 'bg-(--destructive)'],
-    ['ghost', 'hover:bg-(--accent)'],
+    ['primary', 'bg-(--accent)'],
+    ['secondary', 'shadow-(--outline)'],
+    ['ink', 'bg-(--ink)'],
+    ['mark', 'bg-(--mark)'],
   ])('applies the %s variant classes', async (variant, expectedClass) => {
-    await render('<button ui-button [variant]="variant">Save</button>', {
+    await render('<button ui-button [variant]="variant">Ajouter</button>', {
       imports: [UiButton],
       componentProperties: { variant },
     });
 
-    expect(screen.getByRole('button', { name: 'Save' })).toHaveClass(expectedClass);
+    expect(screen.getByRole('button', { name: 'Ajouter' })).toHaveClass(expectedClass);
   });
 
   it.each<[ButtonSize, string]>([
-    ['sm', 'h-8'],
-    ['md', 'h-9'],
-    ['lg', 'h-10'],
+    ['l', 'h-(--control-l)'],
+    ['m', 'h-(--control)'],
   ])('applies the %s size classes', async (size, expectedClass) => {
-    await render('<button ui-button [size]="size">Save</button>', {
+    await render('<button ui-button [size]="size">Ajouter</button>', {
       imports: [UiButton],
       componentProperties: { size },
     });
 
-    expect(screen.getByRole('button', { name: 'Save' })).toHaveClass(expectedClass);
+    expect(screen.getByRole('button', { name: 'Ajouter' })).toHaveClass(expectedClass);
   });
 
-  it('shows a pointer cursor', async () => {
-    await render('<button ui-button>Save</button>', { imports: [UiButton] });
+  it('is full width only when block', async () => {
+    await render('<button ui-button>Un</button><button ui-button [block]="true">Deux</button>', {
+      imports: [UiButton],
+    });
 
-    expect(screen.getByRole('button', { name: 'Save' })).toHaveClass('cursor-pointer');
+    expect(screen.getByRole('button', { name: 'Un' })).not.toHaveClass('w-full');
+    expect(screen.getByRole('button', { name: 'Deux' })).toHaveClass('w-full');
   });
 
-  it('styles an anchor like a button', async () => {
-    await render('<a ui-button href="/report.pdf" variant="secondary">Download</a>', { imports: [UiButton] });
+  it('draws the leading icon at 22px on the large size', async () => {
+    const { container } = await render('<button ui-button icon="plus">Ajouter</button>', { imports: [UiButton] });
 
-    expect(screen.getByRole('link', { name: 'Download' })).toHaveClass('bg-(--secondary)', 'cursor-pointer');
+    expect(container.querySelector('svg')).toHaveAttribute('width', '22');
+  });
+
+  it('draws the leading icon at 18px on the medium size', async () => {
+    const { container } = await render('<button ui-button size="m" icon="plus">Ajouter</button>', {
+      imports: [UiButton],
+    });
+
+    expect(container.querySelector('svg')).toHaveAttribute('width', '18');
+  });
+
+  it('draws no icon by default', async () => {
+    const { container } = await render('<button ui-button>Ajouter</button>', { imports: [UiButton] });
+
+    expect(container.querySelector('svg')).toBeNull();
+  });
+
+  it('is a plain button by default so it never submits a form', async () => {
+    await render('<button ui-button>Ajouter</button>', { imports: [UiButton] });
+
+    expect(screen.getByRole('button', { name: 'Ajouter' })).toHaveAttribute('type', 'button');
+  });
+
+  it('keeps an explicit type', async () => {
+    await render('<button ui-button type="submit">Envoyer</button>', { imports: [UiButton] });
+
+    expect(screen.getByRole('button', { name: 'Envoyer' })).toHaveAttribute('type', 'submit');
+  });
+
+  it('does not add a type to an anchor', async () => {
+    await render('<a ui-button href="/recette" variant="ink">Cuisiner</a>', { imports: [UiButton] });
+
+    const link = screen.getByRole('link', { name: 'Cuisiner' });
+
+    expect(link).not.toHaveAttribute('type');
+    expect(link).toHaveClass('bg-(--ink)');
+  });
+
+  it('does not fire clicks when disabled', async () => {
+    const click = vi.fn();
+    await render('<button ui-button disabled (click)="click()">Ajouter</button>', {
+      imports: [UiButton],
+      componentProperties: { click },
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+
+    expect(click).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Ajouter' })).toHaveClass('disabled:opacity-45');
+  });
+
+  it('dims an anchor marked aria-disabled', async () => {
+    await render('<a ui-button aria-disabled="true">Ajouter</a>', { imports: [UiButton] });
+
+    expect(screen.getByText('Ajouter').closest('a')).toHaveClass('aria-disabled:opacity-45');
   });
 });
