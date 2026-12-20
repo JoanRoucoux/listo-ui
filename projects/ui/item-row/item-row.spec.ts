@@ -220,10 +220,21 @@ describe('UiItemRow', () => {
     await userEvent.click(row);
 
     expect(row).not.toHaveAttribute('aria-pressed');
-    expect(row.querySelector('[aria-hidden="true"]')).not.toHaveClass('bg-(--mark)');
+    expect(row.querySelector('[aria-hidden="true"]')).toBeNull();
   });
 
-  it('drops the button semantics of a button host in static mode', async () => {
+  it('is always static on a div host, even in the default mode', async () => {
+    const { container } = await render('<div ui-item-row name="Beurre doux" [checked]="true"></div>', {
+      imports: [UiItemRow],
+    });
+
+    const row = container.querySelector('div') as HTMLElement;
+
+    expect(row.querySelector('[aria-hidden="true"]')).toBeNull();
+    expect(row).not.toHaveClass('cursor-pointer');
+  });
+
+  it('keeps a button without aria-pressed nor box on a button host in static mode', async () => {
     await render('<button ui-item-row name="Beurre doux" mode="static"></button>', { imports: [UiItemRow] });
 
     const row = screen.getByRole('button', { name: 'Beurre doux' });

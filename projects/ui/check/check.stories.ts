@@ -20,7 +20,7 @@ const meta: Meta<CheckArgs> = {
 #### When to use
 
 * For aisle choices in the store setup and for rows that choose what stays on the list.
-* As \`<span ui-check [decorative]="true">\` inside a row that is itself the control.
+* As \`<span ui-check>\` inside a row that is itself the control.
 
 #### When not to use
 
@@ -84,7 +84,7 @@ export const Disabled: Story = {
 export const Decorative: Story = {
   render: () => ({
     template: `<div class="flex items-center gap-(--space-3) type-item">
-  <span ui-check [decorative]="true" [checked]="true"></span>Beurre doux
+  <span ui-check [checked]="true"></span>Beurre doux
 </div>`,
   }),
 };

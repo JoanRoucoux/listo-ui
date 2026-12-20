@@ -183,6 +183,13 @@
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: var(--paper);
+  }
   :where(button, a, input, [role='button'], [tabindex]):focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;

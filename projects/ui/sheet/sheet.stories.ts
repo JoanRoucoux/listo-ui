@@ -10,6 +10,7 @@ type SheetArgs = {
   closeLabel: string;
   maxHeight: number;
   closeHref: string | undefined;
+  dismissible: boolean;
   closed: () => void;
 };
 
@@ -36,7 +37,8 @@ const meta: Meta<SheetArgs> = {
 
 * The panel is a modal dialog named by its title. It takes focus when it opens, Escape and a click on the scrim close it, and so does the close button.
 * \`open\` is a model: bind it with \`[(open)]\`, and listen to \`closed\` to react to a close. Closing does not return focus: the consumer moves it back to what opened the sheet.
-* With \`closeHref\` the close control is a link, and a scrim click or Escape navigates to it instead of closing: use it when the sheet is a route.
+* With \`closeHref\` the close control is a link, and a scrim click or Escape navigates to it instead of closing, after emitting \`closed\`: use it when the sheet is a route. In an app with a router, prefer listening to \`(closed)\` and routing over \`closeHref\`, which does a full page load.
+* With \`[dismissible]="false"\` there is no close control and Escape and the scrim do nothing: the sheet closes only from its own actions.
 * A disabled action is a projected \`<button ui-button uiSheetActions disabled>\`.
 * The sheet covers the nearest positioned parent.`,
       },
@@ -49,7 +51,7 @@ const meta: Meta<SheetArgs> = {
   render: (args) => ({
     props: args,
     template: `
-      <ui-sheet [open]="open" [title]="title" [closeLabel]="closeLabel" [closeHref]="closeHref" [maxHeight]="maxHeight" (closed)="closed()">
+      <ui-sheet [(open)]="open" [title]="title" [closeLabel]="closeLabel" [closeHref]="closeHref" [dismissible]="dismissible" [maxHeight]="maxHeight" (closed)="closed()">
         <p class="type-body m-0 mt-(--space-3) pb-(--space-4) text-(--muted)">Ce qui reste à prendre peut passer sur la prochaine liste.</p>
         <button ui-button uiSheetActions type="button" [block]="true">Terminer</button>
         <button ui-button uiSheetActions type="button" variant="secondary" [block]="true">Garder sur la liste</button>
@@ -61,6 +63,7 @@ const meta: Meta<SheetArgs> = {
     title: 'Terminer les courses',
     closeLabel: 'Fermer',
     closeHref: undefined,
+    dismissible: true,
     maxHeight: 790,
     closed: fn(),
   },
@@ -72,6 +75,10 @@ const meta: Meta<SheetArgs> = {
       control: 'text',
       description:
         'When set, the close control is a link to it, and a scrim click or Escape navigates there instead of closing the sheet.',
+    },
+    dismissible: {
+      control: 'boolean',
+      description: 'False removes the close control and makes Escape and the scrim do nothing.',
     },
     maxHeight: { control: 'number', description: 'Height cap of the panel in pixels, then the body scrolls.' },
     closed: { action: 'closed', table: { disable: true } },
@@ -93,7 +100,7 @@ export const WithDisabledAction: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <ui-sheet [open]="open" [title]="title" [closeLabel]="closeLabel" [maxHeight]="maxHeight" (closed)="closed()">
+      <ui-sheet [(open)]="open" [title]="title" [closeLabel]="closeLabel" [maxHeight]="maxHeight" (closed)="closed()">
         <p class="type-body m-0 mt-(--space-3) pb-(--space-4) text-(--muted)">Choisis au moins une recette pour continuer.</p>
         <button ui-button uiSheetActions type="button" [block]="true" disabled>Ajouter à la liste</button>
         <button ui-button uiSheetActions type="button" variant="secondary" [block]="true">Annuler</button>

@@ -10,6 +10,7 @@ import {
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 
 import { UI_CONTROL } from '@joanroucoux/listo-ui/control';
@@ -45,7 +46,7 @@ const CLEAR_CLASSES =
       }
     </label>
 
-    <div [class]="wrapClasses()">
+    <div #wrap [class]="wrapClasses()">
       @if (icon(); as name) {
         <ui-icon class="text-(--muted)" [name]="name" [size]="20" />
       }
@@ -69,6 +70,7 @@ const CLEAR_CLASSES =
   `,
   host: {
     class: 'block w-full',
+    '(click)': 'focusControl($event)',
   },
 })
 export class UiField {
@@ -92,6 +94,7 @@ export class UiField {
   protected readonly disabled = signal(false);
   protected readonly filled = signal(false);
   protected readonly control = contentChild(UI_CONTROL);
+  private readonly wrap = viewChild<ElementRef<HTMLElement>>('wrap');
   protected readonly announcement = signal('');
   #element: HTMLInputElement | undefined;
 
@@ -202,6 +205,14 @@ export class UiField {
         markedByField = false;
       }
     });
+  }
+
+  protected focusControl(event: MouseEvent): void {
+    const target = event.target as Element;
+
+    if (this.wrap()?.nativeElement.contains(target) && !target.closest('button')) {
+      this.#element?.focus();
+    }
   }
 
   protected clear(): void {

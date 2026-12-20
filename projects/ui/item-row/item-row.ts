@@ -23,7 +23,7 @@ const NAME_DONE_CLASSES = 'type-item text-(--muted) line-through';
   selector: 'button[ui-item-row], div[ui-item-row]',
   imports: [NgTemplateOutlet, UiAvatar, UiCheck],
   template: `
-    <ng-template #box><span ui-check [checked]="checked()" [decorative]="true"></span></ng-template>
+    <ng-template #box><span ui-check [checked]="checked()"></span></ng-template>
     @if (showCheck() && checkPlacement() !== 'end') {
       <ng-container *ngTemplateOutlet="box" />
     }
@@ -74,7 +74,7 @@ export class UiItemRow {
   readonly separator = input(true);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly isButton = this.element.localName === 'button';
-  protected readonly isStatic = computed(() => this.mode() === 'static');
+  protected readonly isStatic = computed(() => this.mode() === 'static' || !this.isButton);
   protected readonly pressable = computed(() => this.isButton && !this.isStatic());
   protected readonly showCheck = computed(() => this.check() && !this.isStatic());
   protected readonly classes = computed(() => {

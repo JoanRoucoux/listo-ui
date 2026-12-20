@@ -23,7 +23,7 @@ const VARIANT_CLASSES: Record<IconButtonVariant, string> = {
   host: {
     '[class]': 'classes()',
     '[attr.aria-label]': 'label()',
-    '[attr.aria-pressed]': 'pressed() ?? null',
+    '[attr.aria-pressed]': 'isButton ? (pressed() ?? null) : null',
   },
 })
 export class UiIconButton {
@@ -32,13 +32,13 @@ export class UiIconButton {
   readonly variant = input<IconButtonVariant>('outline');
   readonly pressed = input<boolean>();
 
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly isButton = this.element.localName === 'button';
   protected readonly classes = computed(() => `${BASE_CLASSES} ${VARIANT_CLASSES[this.variant()]}`);
 
   constructor() {
-    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-    if (element.localName === 'button' && !element.hasAttribute('type')) {
-      element.setAttribute('type', 'button');
+    if (this.isButton && !this.element.hasAttribute('type')) {
+      this.element.setAttribute('type', 'button');
     }
   }
 }

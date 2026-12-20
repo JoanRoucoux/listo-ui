@@ -62,6 +62,16 @@ describe('UiField', () => {
     await vi.waitFor(() => expect(container.querySelector('ui-field > div')).toHaveClass('opacity-45'));
   });
 
+  it('focuses the control on a click anywhere on the card', async () => {
+    const { container } = await render('<ui-field label="Nom" icon="search"><input ui-input /></ui-field>', {
+      imports: [UiField, UiInput],
+    });
+
+    await userEvent.click(container.querySelector('ui-field > div ui-icon') as HTMLElement);
+
+    expect(screen.getByRole('textbox', { name: 'Nom' })).toHaveFocus();
+  });
+
   describe('clearable', () => {
     const template = '<ui-field label="Chercher" [clearable]="true"><input ui-input [value]="start" /></ui-field>';
 

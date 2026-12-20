@@ -39,7 +39,7 @@ const meta: Meta<ItemRowArgs> = {
 
 #### Accessibility
 
-* The whole row is a \`<button aria-pressed>\`: Enter and Space toggle it, and the box inside is decorative. A static row is a \`<div>\` with no role and no pressed state.
+* The whole row is a \`<button aria-pressed>\`: Enter and Space toggle it, and the box inside is decorative. A static row is a \`<div ui-item-row>\` with no role and no pressed state: a div host is always static, and \`mode="static"\` is meant for it.
 * The sub-line comes from \`note\`, then \`addedBy\`, then the aisle: the aisle colour is always followed by its name.
 * A checked row in take mode mutes and strikes the name through, so the state never rests on colour alone.`,
       },

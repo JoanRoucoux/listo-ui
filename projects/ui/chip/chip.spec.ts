@@ -95,6 +95,16 @@ describe('UiChip', () => {
     );
   });
 
+  it('carries the disabled look on an anchor marked aria-disabled', async () => {
+    await render('<a ui-chip aria-disabled="true">Recette</a>', { imports: [UiChip] });
+
+    expect(screen.getByText('Recette').closest('a')).toHaveClass(
+      'aria-disabled:shadow-(--outline-rule)',
+      'aria-disabled:text-(--muted)',
+      'aria-disabled:cursor-not-allowed',
+    );
+  });
+
   it('draws the leading icon at 18px and the chevron at 14px', async () => {
     const { container } = await render('<button ui-chip icon="plus" [chevron]="true">Auchan</button>', {
       imports: [UiChip],

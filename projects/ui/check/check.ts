@@ -21,7 +21,7 @@ const BUTTON_CLASSES =
   selector: 'button[ui-check], span[ui-check]',
   imports: [UiIcon],
   template: `
-    @if (decorative()) {
+    @if (isDecorative) {
       @if (checked()) {
         <ui-icon name="check" [size]="18" />
       }
@@ -34,35 +34,34 @@ const BUTTON_CLASSES =
     }
   `,
   host: {
-    '[class]': 'decorative() ? boxClasses() : BUTTON_CLASSES',
-    '[attr.aria-hidden]': 'decorative() ? "true" : null',
-    '[attr.role]': 'decorative() ? null : "checkbox"',
-    '[attr.aria-checked]': 'decorative() ? null : checked()',
-    '[attr.aria-label]': 'decorative() ? null : (label() ?? null)',
+    '[class]': 'isDecorative ? boxClasses() : BUTTON_CLASSES',
+    '[attr.aria-hidden]': 'isDecorative ? "true" : null',
+    '[attr.role]': 'isDecorative ? null : "checkbox"',
+    '[attr.aria-checked]': 'isDecorative ? null : checked()',
+    '[attr.aria-label]': 'isDecorative ? null : (label() ?? null)',
     '(click)': 'toggle()',
   },
 })
 export class UiCheck {
   readonly checked = model(false);
-  readonly decorative = input(false);
   readonly tone = input<CheckTone>('mark');
   readonly label = input<string>();
 
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly isDecorative = this.element.localName !== 'button';
   protected readonly BUTTON_CLASSES = BUTTON_CLASSES;
   protected readonly boxClasses = computed(
     () => `${BOX_CLASSES} ${this.checked() ? ON_CLASSES[this.tone()] : OFF_CLASSES}`,
   );
 
   constructor() {
-    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-    if (element.localName === 'button' && !element.hasAttribute('type')) {
-      element.setAttribute('type', 'button');
+    if (!this.isDecorative && !this.element.hasAttribute('type')) {
+      this.element.setAttribute('type', 'button');
     }
   }
 
   protected toggle(): void {
-    if (!this.decorative()) {
+    if (!this.isDecorative) {
       this.checked.update((value) => !value);
     }
   }

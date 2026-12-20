@@ -32,6 +32,13 @@ describe('UiEmpty', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  it('renders no action with a label but neither an href nor actionable', async () => {
+    await render('<ui-empty title="Rien" actionLabel="Ajouter" />', { imports: [UiEmpty] });
+
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
   it('renders a link button when it has an href', async () => {
     await render('<ui-empty title="Rien" actionLabel="Ajouter une recette" actionHref="/recettes" />', {
       imports: [UiEmpty],
@@ -45,7 +52,7 @@ describe('UiEmpty', () => {
 
   it('renders a button that emits action without an href', async () => {
     const action = vi.fn();
-    await render('<ui-empty title="Rien" actionLabel="Ajouter" (action)="action($event)" />', {
+    await render('<ui-empty title="Rien" actionLabel="Ajouter" [actionable]="true" (action)="action($event)" />', {
       imports: [UiEmpty],
       componentProperties: { action },
     });

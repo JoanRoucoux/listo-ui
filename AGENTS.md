@@ -48,7 +48,7 @@ Before considering a change done, run the same pipeline as CI: `format:check`, `
 - Docs use ASCII punctuation only: straight quotes, `->` for arrows, no dash joining clauses.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org), enforced by commitlint. lint-staged formats and lints staged files on commit.
 - OnPush is Angular 22's default change detection: do **not** add `ChangeDetectionStrategy.OnPush` to components.
-- Selectors use the `ui` prefix. Prefer attaching to native elements (Material-style): `button[ui-button]`, `a[ui-card]`, `input[uiInput]` (attribute components/directives keep native semantics, a11y and forms support for free); use element selectors (`ui-badge`) only when there is no native host.
+- Selectors use the `ui` prefix. Prefer attaching to native elements (Material-style): `button[ui-button]`, `a[ui-card]`, `input[ui-input]` (attribute components/directives keep native semantics, a11y and forms support for free); use element selectors (`ui-badge`) only when there is no native host.
 - Signal `input()`s + `host: { '[class]': 'classes()' }` with a `computed()` mapping variant/size records to class strings. No decorators (`@Input`, `@HostBinding`).
 - Styling is Tailwind-in-template: arbitrary-value utilities consuming the tokens (`bg-(--primary)`, `border-(--border)`). Components never hardcode colors, and never glue a class token to an interpolation (`h-${size}`): a consumer's Tailwind scanner cannot see it, and `projects/ui/src/class-literals.spec.ts` fails on it.
 - `verbatimModuleSyntax` is enabled: type-only imports must use `import type { X }` or `import { type X }`.
@@ -101,3 +101,4 @@ Before considering a change done, run the same pipeline as CI: `format:check`, `
 - Name a button from its content with sr-only spans (`<span class="sr-only">`) rather than an `aria-label` that differs from the visible text: axe fails it as `label-content-name-mismatch`.
 - Alert and Toast render their text after `afterNextRender`, into a live region that is already in the DOM, so that it is announced.
 - A merge made with `GITHUB_TOKEN` triggers no `push` workflow, which is why `dependabot-auto-merge.yml` uses the `DEPENDABOT_MERGE_TOKEN` secret when it exists. That secret only reaches runs Dependabot itself triggered, so the job checks `github.actor`: a branch update or a fix pushed by anyone else would otherwise re-arm auto-merge with `GITHUB_TOKEN`, and the merge would never build or deploy `main`.
+- `ui-sheet` with `closeHref` navigates with a full page load (and emits `closed` first): in an app with a router, listen to `(closed)` and route instead. `dismissible` false removes the close control and disables Escape and the scrim.

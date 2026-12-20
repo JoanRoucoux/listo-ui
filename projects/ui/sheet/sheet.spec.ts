@@ -188,6 +188,24 @@ describe('UiSheet', () => {
     expect(container.querySelector('.sticky')).toHaveClass('-mx-(--space-5)', 'px-(--space-5)', 'pb-[34px]');
   });
 
+  describe('when not dismissible', () => {
+    it('has no close control and ignores Escape and the scrim', async () => {
+      const closed = vi.fn();
+      const { container } = await render('<ui-sheet [dismissible]="false" (closed)="closed()" />', {
+        imports,
+        componentProperties: { closed },
+      });
+
+      await userEvent.keyboard('{Escape}');
+      await userEvent.click(container.querySelector('.bg-\\(--scrim\\)') as HTMLElement);
+
+      expect(screen.queryByRole('button', { name: 'Fermer' })).toBeNull();
+      expect(screen.queryByRole('link', { name: 'Fermer' })).toBeNull();
+      expect(closed).not.toHaveBeenCalled();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+  });
+
   describe('with a closeHref', () => {
     const assign = vi.fn();
 
@@ -220,8 +238,20 @@ describe('UiSheet', () => {
       await userEvent.click(container.querySelector('.bg-\\(--scrim\\)') as HTMLElement);
 
       expect(assign).toHaveBeenCalledWith('/liste');
-      expect(closed).not.toHaveBeenCalled();
+      expect(closed).toHaveBeenCalledTimes(1);
       expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    it('emits closed when the link is clicked', async () => {
+      const closed = vi.fn();
+      await render('<ui-sheet closeHref="#liste" (closed)="closed()" />', {
+        imports,
+        componentProperties: { closed },
+      });
+
+      await userEvent.click(screen.getByRole('link', { name: 'Fermer' }));
+
+      expect(closed).toHaveBeenCalledTimes(1);
     });
 
     it('navigates on Escape instead of closing', async () => {
@@ -234,7 +264,7 @@ describe('UiSheet', () => {
       await userEvent.keyboard('{Escape}');
 
       expect(assign).toHaveBeenCalledWith('/liste');
-      expect(closed).not.toHaveBeenCalled();
+      expect(closed).toHaveBeenCalledTimes(1);
     });
 
     it('does not navigate on Escape once closed', async () => {

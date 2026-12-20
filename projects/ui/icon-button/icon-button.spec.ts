@@ -69,6 +69,14 @@ describe('UiIconButton', () => {
     expect(link).not.toHaveAttribute('type');
   });
 
+  it('never binds aria-pressed on an anchor host', async () => {
+    await render('<a ui-icon-button icon="list" label="Lien" href="/x" [pressed]="true"></a>', {
+      imports: [UiIconButton],
+    });
+
+    expect(screen.getByRole('link', { name: 'Lien' })).not.toHaveAttribute('aria-pressed');
+  });
+
   it('has no aria-pressed unless pressed is given', async () => {
     await render(
       '<button ui-icon-button icon="list" label="Un"></button><button ui-icon-button icon="list" label="Deux" [pressed]="true"></button><button ui-icon-button icon="list" label="Trois" [pressed]="false"></button>',

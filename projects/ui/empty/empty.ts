@@ -10,7 +10,7 @@ import { UiButton } from '@joanroucoux/listo-ui/button';
     @if (text()) {
       <p class="type-body m-0 text-(--muted)">{{ text() }}</p>
     }
-    @if (actionLabel()) {
+    @if (actionLabel() && (actionHref() || actionable())) {
       @if (actionHref()) {
         <a size="m" ui-button [attr.href]="actionHref()" (click)="action.emit($event)">{{ actionLabel() }}</a>
       } @else {
@@ -29,6 +29,7 @@ export class UiEmpty {
   readonly text = input<string>();
   readonly actionLabel = input<string>();
   readonly actionHref = input<string>();
+  readonly actionable = input(false);
 
   readonly action = output<MouseEvent>();
 }

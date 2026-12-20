@@ -46,14 +46,16 @@ export class UiSheetActions {}
         [style.max-height.px]="maxHeight()"
       >
         <span aria-hidden="true" class="mx-auto block h-[5px] w-[44px] rounded-(--radius-pill) bg-(--rule)"></span>
-        @if (closeHref(); as href) {
-          <a [attr.aria-label]="closeLabel()" [class]="closeClasses" [href]="href">
-            <ui-icon name="close" [size]="18" />
-          </a>
-        } @else {
-          <button type="button" [attr.aria-label]="closeLabel()" [class]="closeClasses" (click)="close()">
-            <ui-icon name="close" [size]="18" />
-          </button>
+        @if (dismissible()) {
+          @if (closeHref(); as href) {
+            <a [attr.aria-label]="closeLabel()" [class]="closeClasses" [href]="href" (click)="closed.emit()">
+              <ui-icon name="close" [size]="18" />
+            </a>
+          } @else {
+            <button type="button" [attr.aria-label]="closeLabel()" [class]="closeClasses" (click)="close()">
+              <ui-icon name="close" [size]="18" />
+            </button>
+          }
         }
         @if (title()) {
           <h2 class="type-title-s m-0 mt-(--space-4) pr-(--row)" [id]="titleId">{{ title() }}</h2>
@@ -78,6 +80,7 @@ export class UiSheet {
   readonly title = input<string>();
   readonly closeLabel = input('Fermer');
   readonly closeHref = input<string>();
+  readonly dismissible = input(true);
   readonly maxHeight = input(790);
 
   readonly closed = output<void>();
@@ -105,9 +108,14 @@ export class UiSheet {
   }
 
   protected dismiss(): void {
+    if (!this.dismissible()) {
+      return;
+    }
+
     const href = this.closeHref();
 
     if (href) {
+      this.closed.emit();
       window.location.assign(href);
     } else {
       this.close();

@@ -94,7 +94,7 @@ describe('UiCheck', () => {
   });
 
   it('renders only the hidden box when decorative', async () => {
-    const { container } = await render('<span ui-check [decorative]="true" [checked]="true"></span>', {
+    const { container } = await render('<span ui-check [checked]="true"></span>', {
       imports: [UiCheck],
     });
 
@@ -108,7 +108,7 @@ describe('UiCheck', () => {
   });
 
   it('shows an empty decorative box when unchecked and never toggles', async () => {
-    const { container } = await render('<span ui-check [decorative]="true"></span>', { imports: [UiCheck] });
+    const { container } = await render('<span ui-check></span>', { imports: [UiCheck] });
 
     const box = container.firstElementChild as HTMLElement;
 

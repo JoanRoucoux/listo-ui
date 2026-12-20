@@ -4,7 +4,7 @@ import { UiBadge } from '@joanroucoux/listo-ui/badge';
 import { type IconName, UiIcon } from '@joanroucoux/listo-ui/icon';
 
 const BASE_CLASSES =
-  'type-button-s inline-flex items-center justify-center gap-(--space-2) box-border h-(--control) px-(--space-4) rounded-(--radius-pill) whitespace-nowrap no-underline cursor-pointer select-none disabled:bg-transparent disabled:text-(--muted) disabled:shadow-(--outline-rule) disabled:cursor-not-allowed';
+  'type-button-s inline-flex items-center justify-center gap-(--space-2) box-border h-(--control) px-(--space-4) rounded-(--radius-pill) whitespace-nowrap no-underline cursor-pointer select-none disabled:bg-transparent disabled:text-(--muted) disabled:shadow-(--outline-rule) disabled:cursor-not-allowed aria-disabled:bg-transparent aria-disabled:text-(--muted) aria-disabled:shadow-(--outline-rule) aria-disabled:cursor-not-allowed';
 
 const OFF_CLASSES = 'bg-transparent text-(--ink) shadow-(--outline)';
 const ON_CLASSES = 'bg-(--ink) text-(--paper)';
