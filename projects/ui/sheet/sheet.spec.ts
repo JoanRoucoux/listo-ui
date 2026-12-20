@@ -1,0 +1,278 @@
+import { UiButton } from '@joanroucoux/listo-ui/button';
+import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+
+import { UiSheet, UiSheetActions } from './sheet';
+
+const imports = [UiSheet, UiSheetActions, UiButton];
+
+describe('UiSheet', () => {
+  it('is an open modal dialog labelled by its title', async () => {
+    await render('<ui-sheet title="Terminer les courses"><p>Corps</p></ui-sheet>', { imports });
+
+    const dialog = screen.getByRole('dialog', { name: 'Terminer les courses' });
+
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveClass('rise', 'rounded-t-(--radius-sheet)');
+    expect(screen.getByRole('heading', { level: 2, name: 'Terminer les courses' })).toBeInTheDocument();
+    expect(screen.getByText('Corps')).toBeInTheDocument();
+  });
+
+  it('keeps no native tooltip from the title attribute', async () => {
+    const { fixture } = await render('<ui-sheet title="Terminer" />', { imports });
+
+    expect(fixture.nativeElement.querySelector('ui-sheet')).not.toHaveAttribute('title');
+  });
+
+  it('has no heading and no label without a title', async () => {
+    await render('<ui-sheet />', { imports });
+
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-labelledby');
+    expect(screen.queryByRole('heading')).toBeNull();
+  });
+
+  it('gives each sheet its own title id', async () => {
+    await render('<ui-sheet title="Un" /><ui-sheet title="Deux" />', { imports });
+
+    const [first, second] = screen.getAllByRole('dialog').map((dialog) => dialog.getAttribute('aria-labelledby'));
+
+    expect(first).toBeTruthy();
+    expect(first).not.toBe(second);
+  });
+
+  it('puts the initial focus on the panel', async () => {
+    await render('<ui-sheet title="Terminer" />', { imports });
+
+    expect(screen.getByRole('dialog')).toHaveFocus();
+  });
+
+  it('caps the height of the panel', async () => {
+    await render('<ui-sheet title="Terminer" [maxHeight]="500" />', { imports });
+
+    expect(screen.getByRole('dialog')).toHaveStyle({ maxHeight: '500px' });
+  });
+
+  it('defaults to a 790px cap', async () => {
+    await render('<ui-sheet />', { imports });
+
+    expect(screen.getByRole('dialog')).toHaveStyle({ maxHeight: '790px' });
+  });
+
+  it('renders nothing when closed and opens again from the model', async () => {
+    const { rerender } = await render('<ui-sheet title="Terminer" [open]="open" />', {
+      imports,
+      componentProperties: { open: false },
+    });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    await rerender({ componentProperties: { open: true } });
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('closes from the close button and emits closed', async () => {
+    const closed = vi.fn();
+    await render('<ui-sheet title="Terminer" (closed)="closed()" />', { imports, componentProperties: { closed } });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('labels the close button', async () => {
+    await render('<ui-sheet closeLabel="Masquer" />', { imports });
+
+    expect(screen.getByRole('button', { name: 'Masquer' })).toBeInTheDocument();
+  });
+
+  it('writes the open model back when it closes', async () => {
+    const openChange = vi.fn();
+    await render('<ui-sheet [open]="true" (openChange)="openChange($event)" />', {
+      imports,
+      componentProperties: { openChange },
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+
+    expect(openChange).toHaveBeenCalledWith(false);
+  });
+
+  it('closes on Escape', async () => {
+    const closed = vi.fn();
+    await render('<ui-sheet (closed)="closed()" />', { imports, componentProperties: { closed } });
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('ignores Escape when already closed', async () => {
+    const closed = vi.fn();
+    await render('<ui-sheet [open]="false" (closed)="closed()" />', { imports, componentProperties: { closed } });
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(closed).not.toHaveBeenCalled();
+  });
+
+  it('closes on a scrim click', async () => {
+    const closed = vi.fn();
+    const { container } = await render('<ui-sheet (closed)="closed()" />', {
+      imports,
+      componentProperties: { closed },
+    });
+
+    await userEvent.click(container.querySelector('.bg-\\(--scrim\\)') as HTMLElement);
+
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not close on a click inside the panel', async () => {
+    const closed = vi.fn();
+    await render('<ui-sheet title="Terminer" (closed)="closed()"><p>Corps</p></ui-sheet>', {
+      imports,
+      componentProperties: { closed },
+    });
+
+    await userEvent.click(screen.getByText('Corps'));
+
+    expect(closed).not.toHaveBeenCalled();
+  });
+
+  it('covers the positioned parent only while open', async () => {
+    await render('<ui-sheet data-testid="a" /><ui-sheet data-testid="b" [open]="false" />', { imports });
+
+    expect(screen.getByTestId('a')).toHaveClass('absolute', 'inset-0', 'z-(--z-sheet)');
+    expect(screen.getByTestId('b')).toHaveClass('hidden');
+  });
+
+  it('has a plain bottom padding and no footer without actions', async () => {
+    const { container } = await render('<ui-sheet title="Terminer" />', { imports });
+
+    expect(screen.getByRole('dialog')).toHaveClass('pb-[34px]');
+    expect(container.querySelector('.sticky')).toBeNull();
+  });
+
+  it('projects its actions into a sticky footer and moves the padding there', async () => {
+    const { container } = await render(
+      '<ui-sheet title="Terminer"><button ui-button uiSheetActions [block]="true">Terminer</button><button ui-button uiSheetActions variant="secondary" [block]="true">Garder</button></ui-sheet>',
+      { imports },
+    );
+
+    const footer = container.querySelector('.sticky') as HTMLElement;
+
+    expect(screen.getByRole('dialog')).toHaveClass('pb-0');
+    expect(footer).toHaveClass('bottom-0', 'flex-col', 'bg-(--card)');
+    expect(footer).toContainElement(screen.getByRole('button', { name: 'Terminer' }));
+    expect(footer).toContainElement(screen.getByRole('button', { name: 'Garder' }));
+  });
+
+  it('renders a disabled projected action as disabled', async () => {
+    await render(
+      '<ui-sheet title="Terminer"><button ui-button uiSheetActions disabled [block]="true">Terminer</button></ui-sheet>',
+      { imports },
+    );
+
+    expect(screen.getByRole('button', { name: 'Terminer' })).toBeDisabled();
+  });
+
+  it('gives the footer the full-bleed classes of the design system', async () => {
+    const { container } = await render(
+      '<ui-sheet title="Terminer"><button ui-button uiSheetActions>Terminer</button></ui-sheet>',
+      { imports },
+    );
+
+    expect(container.querySelector('.sticky')).toHaveClass('-mx-(--space-5)', 'px-(--space-5)', 'pb-[34px]');
+  });
+
+  describe('when not dismissible', () => {
+    it('has no close control and ignores Escape and the scrim', async () => {
+      const closed = vi.fn();
+      const { container } = await render('<ui-sheet [dismissible]="false" (closed)="closed()" />', {
+        imports,
+        componentProperties: { closed },
+      });
+
+      await userEvent.keyboard('{Escape}');
+      await userEvent.click(container.querySelector('.bg-\\(--scrim\\)') as HTMLElement);
+
+      expect(screen.queryByRole('button', { name: 'Fermer' })).toBeNull();
+      expect(screen.queryByRole('link', { name: 'Fermer' })).toBeNull();
+      expect(closed).not.toHaveBeenCalled();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+  });
+
+  describe('with a closeHref', () => {
+    const assign = vi.fn();
+
+    beforeEach(() => {
+      assign.mockClear();
+      vi.stubGlobal('location', { assign });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('turns the close control into a link and keeps no close button', async () => {
+      await render('<ui-sheet title="Terminer" closeHref="/liste" />', { imports });
+
+      const link = screen.getByRole('link', { name: 'Fermer' });
+
+      expect(link).toHaveAttribute('href', '/liste');
+      expect(link).toHaveClass('no-underline');
+      expect(screen.queryByRole('button', { name: 'Fermer' })).toBeNull();
+    });
+
+    it('navigates on a scrim click instead of closing', async () => {
+      const closed = vi.fn();
+      const { container } = await render('<ui-sheet closeHref="/liste" (closed)="closed()" />', {
+        imports,
+        componentProperties: { closed },
+      });
+
+      await userEvent.click(container.querySelector('.bg-\\(--scrim\\)') as HTMLElement);
+
+      expect(assign).toHaveBeenCalledWith('/liste');
+      expect(closed).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    it('emits closed when the link is clicked', async () => {
+      const closed = vi.fn();
+      await render('<ui-sheet closeHref="#liste" (closed)="closed()" />', {
+        imports,
+        componentProperties: { closed },
+      });
+
+      await userEvent.click(screen.getByRole('link', { name: 'Fermer' }));
+
+      expect(closed).toHaveBeenCalledTimes(1);
+    });
+
+    it('navigates on Escape instead of closing', async () => {
+      const closed = vi.fn();
+      await render('<ui-sheet closeHref="/liste" (closed)="closed()" />', {
+        imports,
+        componentProperties: { closed },
+      });
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(assign).toHaveBeenCalledWith('/liste');
+      expect(closed).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not navigate on Escape once closed', async () => {
+      await render('<ui-sheet [open]="false" closeHref="/liste" />', { imports });
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(assign).not.toHaveBeenCalled();
+    });
+  });
+});

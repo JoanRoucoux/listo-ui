@@ -2,50 +2,49 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Foundations/Overview" />
 
-# UI library
+# Listo UI
 
-This library is a publishable Angular package (`projects/ui`) developed entirely through this Storybook: there is no demo
-application, so what you browse here is exactly what a consuming application gets.
+Listo UI is the Angular port of the Listo design system: the components of a shared grocery list and recipes app for one household, made for iPhone first and used one-handed in the store. The identity is called Sticker: warm paper, warm black ink, a loud display face for titles, pink to act, lime for what is taken, and stickers with a white die-cut ring on a hard offset shadow. It stays readable at arm's length in a supermarket aisle, in light (Papier) and dark (Vinyle).
 
-Each component wraps a native element rather than replacing it, so keyboard behavior, forms integration and assistive
-technology support come from the platform instead of being rebuilt.
+The library mirrors the design system artifact one to one: same component names (`Button` is `UiButton`), same inputs, same allowed values, same defaults, same class strings and same ARIA. A mockup written with the artifact translates directly into Angular.
+
+Each component wraps a native element when there is one (`button[ui-button]`, `a[ui-card]`), so keyboard behavior, forms integration and assistive technology support come from the platform instead of being rebuilt.
 
 ## Get started
 
-- **Browse the components** in the sidebar. Each one opens on its Docs page: what it is for, when to reach for it, its
-  accessibility contract, and a table of every input it accepts.
+- **Browse the components** in the sidebar. Each one opens on its Docs page: what it is for, when to reach for it, its accessibility contract, and a table of every input it accepts.
 - **Try them out.** Every story is live. Change any input under **Controls** in the side panel and the story rerenders.
 - **Read the code.** The **Code** panel under a story shows the exact template that produced it.
-- **Switch schemes.** The paintbrush in the toolbar renders any story in light or dark, or leaves it on the operating
-  system preference. Themes are explained below.
+- **Switch schemes.** The paintbrush in the toolbar renders any story in Papier or Vinyle, or leaves it on the operating system preference. Themes are explained below.
 
 ## Installation
 
 ```bash
-pnpm add listo-ui
+pnpm add @joanroucoux/listo-ui
 ```
 
-Import the token sheet from the application's global stylesheet:
+Import the tokens, the theme and the fonts from the application's global stylesheet. Tailwind comes first, and the fonts are loaded by the application's own build, never through Tailwind's `@import`:
 
 ```css
-@import 'listo-ui/styles/tokens.css';
+@import 'tailwindcss';
+@import '@joanroucoux/listo-ui/styles/tokens.css';
+@import '@joanroucoux/listo-ui/styles/theme.css';
+@source '../node_modules/@joanroucoux/listo-ui';
+```
+
+```ts
+import '@joanroucoux/listo-ui/styles/fonts.css';
 ```
 
 Components are imported one subpath per folder, the package root exports nothing:
 
 ```ts
-import { UiButton } from 'listo-ui/button';
-```
-
-Then register the package as a Tailwind source, since Tailwind does not scan `node_modules`:
-
-```css
-@source '../node_modules/listo-ui';
+import { UiButton } from '@joanroucoux/listo-ui/button';
 ```
 
 ## Themes
 
-Every token declares both of its values at once with
+Every themed color token declares both of its values at once with
 [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark), so the active scheme is
 decided by the `color-scheme` in effect rather than by a second set of variables.
 
@@ -98,6 +97,6 @@ See [Colors](?path=/docs/foundations-colors--docs) for every token this resolves
 
 Components live one per folder in `projects/ui/`, each with its implementation, its spec and its stories side by side,
 and each one an entry point of its own (`ng-package.json` and `index.ts`), imported as `<package>/<folder>`.
-`badge`, `button` and `input` are the reference implementations to copy the shape from, and `field` shows a component
-that depends on other entries: standalone, zoneless, signal `input()`s, and Tailwind utilities that read the tokens
-instead of hardcoding a color.
+`button` and `badge` are the reference implementations to copy the shape from, and `field` shows a component that
+depends on other entries: standalone, zoneless, signal `input()`s, and Tailwind utilities that read the tokens instead of
+hardcoding a color.

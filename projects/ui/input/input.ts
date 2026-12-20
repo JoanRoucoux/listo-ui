@@ -1,30 +1,27 @@
-import { Directive, forwardRef, input } from '@angular/core';
+import { Component, ElementRef, forwardRef, inject, input } from '@angular/core';
 
-import { UI_CONTROL, type UiControl, type UiControlError } from 'listo-ui/control';
+import { UI_CONTROL, type UiControl, type UiControlError } from '@joanroucoux/listo-ui/control';
 
-const CONTROL_CLASSES =
-  'w-full rounded-md border border-(--input) bg-transparent px-3 text-sm text-(--foreground) transition-colors placeholder:text-(--muted-foreground) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary) aria-invalid:border-(--destructive) disabled:cursor-not-allowed disabled:opacity-50';
+const INPUT_CLASSES =
+  'type-item flex-1 min-w-0 h-full bg-transparent border-0 p-0 text-(--ink) placeholder:text-(--muted) placeholder:font-semibold outline-transparent appearance-none';
 
-@Directive({
-  selector: 'input[uiInput]',
+@Component({
+  selector: 'input[ui-input]',
+  template: '',
   host: {
-    class: `${CONTROL_CLASSES} h-9`,
+    class: INPUT_CLASSES,
   },
   providers: [{ provide: UI_CONTROL, useExisting: forwardRef(() => UiInput) }],
 })
 export class UiInput implements UiControl {
   readonly errors = input<readonly UiControlError[]>([]);
   readonly touched = input(false);
-}
 
-@Directive({
-  selector: 'textarea[uiTextarea]',
-  host: {
-    class: `${CONTROL_CLASSES} min-h-24 py-2`,
-  },
-  providers: [{ provide: UI_CONTROL, useExisting: forwardRef(() => UiTextarea) }],
-})
-export class UiTextarea implements UiControl {
-  readonly errors = input<readonly UiControlError[]>([]);
-  readonly touched = input(false);
+  constructor() {
+    const element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+
+    if (!element.hasAttribute('autocomplete')) {
+      element.setAttribute('autocomplete', 'off');
+    }
+  }
 }

@@ -1,7 +1,7 @@
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
-import { UiInput, UiTextarea } from './input';
+import { UiInput } from './input';
 
 type InputArgs = {
   type: string;
@@ -10,44 +10,44 @@ type InputArgs = {
 };
 
 const meta: Meta<InputArgs> = {
-  title: 'Inputs/Input',
+  title: 'Forms/Input',
   parameters: {
     docs: {
       description: {
-        component: `Styled native text input. The host stays a plain \`<input>\`, so every forms flavor and every native attribute keep working.
+        component: `The native text input styled for the Field wrapper. The host stays a plain \`<input>\`, so every forms flavor and every native attribute keeps working.
 
 #### When to use
 
-* For a single line of free text: an email, a name, a search term.
-* Inside a \`ui-field\` when it needs a visible label, a hint or an error message.
+* Inside a \`ui-field\`, which draws the 56px card, the outline, the leading icon and the clear button around it.
+* For a single line of free text: a search, a store name, a recipe link.
 
 #### When not to use
 
-* For multi-line text: use \`textarea[uiTextarea]\`.
-* For a choice among a few options: a select or radio group states the options up front.
+* On its own: it has no box of its own, so it needs the field around it.
+* For a choice among a few options: use a segmented control or chips.
 
 #### Accessibility
 
 * Every input needs an accessible name: wrap it in a \`ui-field\`, or set \`aria-label\`.
-* An invalid input must come with a text message, since color alone is not enough. Use \`ui-field\`, which shows the message, links it with \`aria-describedby\` and sets \`aria-invalid\` for you.
-* \`aria-invalid="true"\` turns the border to the destructive token.`,
+* \`autocomplete\` is \`off\` unless you set it.
+* The focus ring is drawn by the field around the whole box; the input itself keeps a transparent outline so forced colors still show focus.`,
       },
     },
   },
-  decorators: [moduleMetadata({ imports: [UiInput, UiTextarea] })],
+  decorators: [moduleMetadata({ imports: [UiInput] })],
   render: (args) => ({
     props: args,
-    template: `<input uiInput [type]="type" [placeholder]="placeholder" [disabled]="disabled" aria-label="Example" />`,
+    template: `<div class="flex h-(--field) items-center rounded-(--radius-tile) bg-(--card) px-(--space-4) shadow-(--outline)"><input ui-input [type]="type" [placeholder]="placeholder" [disabled]="disabled" aria-label="Exemple" /></div>`,
   }),
   args: {
     type: 'text',
-    placeholder: 'you@example.com',
+    placeholder: 'Nouveau magasin',
     disabled: false,
   },
   argTypes: {
     type: {
       control: 'select',
-      options: ['text', 'email', 'password', 'search'],
+      options: ['text', 'search', 'url', 'email', 'password'],
       description: 'Native input type, which drives the mobile keyboard and browser validation.',
     },
     placeholder: { control: 'text', description: 'Hint shown while empty. It never replaces a label.' },
@@ -64,34 +64,12 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-export const Textarea: Story = {
-  render: () => ({
-    template: `<textarea uiTextarea aria-label="Notes"></textarea>`,
-  }),
-};
-
-export const Invalid: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'The red border never stands alone: the message below is linked with aria-describedby. In an application, wrap the input in a ui-field, which does all of this from its error input.',
-      },
-    },
-  },
-  render: (args) => ({
-    props: args,
-    template: `<input uiInput [type]="type" [placeholder]="placeholder" [disabled]="disabled" aria-label="Example" aria-invalid="true" aria-describedby="example-error" /><p id="example-error" class="mt-1.5 text-xs font-medium text-(--destructive)">Enter a valid email</p>`,
-  }),
-};
-
 export const AcceptsTyping: Story = {
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox', { name: 'Example' });
+    const input = within(canvasElement).getByRole('textbox', { name: 'Exemple' });
 
-    await userEvent.type(input, 'jane@example.com');
+    await userEvent.type(input, 'Auchan');
 
-    await expect(input).toHaveValue('jane@example.com');
+    await expect(input).toHaveValue('Auchan');
   },
 };

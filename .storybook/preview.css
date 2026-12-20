@@ -1,14 +1,12 @@
 @import 'tailwindcss';
 @import '../projects/ui/styles/tokens.css';
+@import '../projects/ui/styles/theme.css';
+
+@source '../projects/ui';
 
 body {
   margin: 0;
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
-  color: var(--foreground);
-  background-color: var(--background);
+  font-family: var(--font-body);
+  color: var(--ink);
+  background-color: var(--paper);
 }

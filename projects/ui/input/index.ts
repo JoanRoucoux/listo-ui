@@ -1,1 +1,1 @@
-export { UiInput, UiTextarea } from './input';
+export { UiInput } from './input';
