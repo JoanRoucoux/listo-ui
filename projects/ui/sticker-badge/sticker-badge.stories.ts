@@ -45,7 +45,7 @@ const meta: Meta<StickerBadgeArgs> = {
 
 #### Accessibility
 
-* A button is named by its content and a hidden state ("Première liste 15 nov. obtenu", "10 semaines 3 sur 10 à débloquer"), or by \`label\`; the face presses, not the caption.
+* A button is named by its content and a hidden state ("Première liste 15 nov. obtenu", "10 semaines 3 sur 10 à débloquer"), with \`label\` replacing the state word; a static badge with \`label\` is an image of that name; the face presses, not the caption.
 * A locked sticker is told by its dashed outline and muted text, and by its name, never by colour alone.
 * \`fresh\` plays a short slap only when earned, which reduced motion turns off.`,
       },
@@ -83,7 +83,8 @@ const meta: Meta<StickerBadgeArgs> = {
     fresh: { control: 'boolean', description: 'Plays slap when earned.' },
     label: {
       control: 'text',
-      description: 'Accessible name of a button, which replaces the one read from its content.',
+      description:
+        'On a button, replaces the hidden state word (obtenu, à débloquer) read after its content. On a static div, becomes its image name.',
     },
     onClick: { action: 'onClick', table: { disable: true } },
   },
@@ -120,6 +121,19 @@ export const Static: Story = {
     template: `<div ui-sticker-badge [title]="title" [caption]="caption" [size]="size"></div>`,
   }),
   args: { size: 's', caption: undefined },
+};
+
+export const StaticLabelled: Story = {
+  render: (args) => ({
+    props: args,
+    template: `<div ui-sticker-badge [title]="title" [caption]="caption" [size]="size" [label]="label"></div>`,
+  }),
+  args: { size: 's', caption: '15 nov.', label: 'Première liste, obtenue le 15 novembre' },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByRole('img', { name: args.label })).toBeInTheDocument();
+  },
 };
 
 export const EmitsClicks: Story = {

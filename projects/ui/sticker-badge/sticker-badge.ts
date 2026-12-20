@@ -39,15 +39,24 @@ const BUTTON_CLASSES =
 @Component({
   selector: 'div[ui-sticker-badge], button[ui-sticker-badge]',
   template: `
-    <span [class]="faceClasses()" [style.background]="faceBackground()">{{ title() }}</span>
+    <span [class]="faceClasses()" [style.background]="faceBackground()">
+      {{ title() }}
+      @if (caption()) {
+        <span class="sr-only">{{ ' ' }}</span>
+      }
+    </span>
     @if (caption()) {
       <span class="type-small text-center text-(--muted)">{{ caption() }}</span>
     }
-    <span class="sr-only">{{ status() }}</span>
+    @if (button) {
+      <span class="sr-only">{{ ' ' + (label() ?? status()) }}</span>
+    }
   `,
   host: {
     '[class]': 'classes()',
-    '[attr.aria-label]': 'button ? (label() ?? null) : null',
+    '[attr.title]': 'null',
+    '[attr.role]': '!button && label() ? "img" : null',
+    '[attr.aria-label]': '!button ? (label() ?? null) : null',
   },
 })
 export class UiStickerBadge {

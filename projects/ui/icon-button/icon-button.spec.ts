@@ -24,6 +24,7 @@ describe('UiIconButton', () => {
     ['plain', 'bg-transparent'],
     ['lift', 'shadow-(--lift)'],
     ['ink', 'bg-(--ink)'],
+    ['accent', 'bg-(--accent)'],
   ])('applies the %s variant classes', async (variant, expectedClass) => {
     await render('<button ui-icon-button icon="close" label="Fermer" [variant]="variant"></button>', {
       imports: [UiIconButton],
@@ -31,6 +32,17 @@ describe('UiIconButton', () => {
     });
 
     expect(screen.getByRole('button', { name: 'Fermer' })).toHaveClass(expectedClass);
+  });
+
+  it('rounds the accent variant as a tile and the others as a circle', async () => {
+    await render(
+      '<button ui-icon-button icon="plus" label="Ajouter" variant="accent"></button><button ui-icon-button icon="plus" label="Autre"></button>',
+      { imports: [UiIconButton] },
+    );
+
+    expect(screen.getByRole('button', { name: 'Ajouter' })).toHaveClass('rounded-(--radius-tile)', 'press');
+    expect(screen.getByRole('button', { name: 'Ajouter' })).not.toHaveClass('rounded-(--radius-round)');
+    expect(screen.getByRole('button', { name: 'Autre' })).toHaveClass('rounded-(--radius-round)');
   });
 
   it('is a plain button by default so it never submits a form', async () => {

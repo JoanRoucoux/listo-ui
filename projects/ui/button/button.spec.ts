@@ -26,6 +26,7 @@ describe('UiButton', () => {
     ['secondary', 'shadow-(--outline)'],
     ['ink', 'bg-(--ink)'],
     ['mark', 'bg-(--mark)'],
+    ['text', 'bg-transparent'],
   ])('applies the %s variant classes', async (variant, expectedClass) => {
     await render('<button ui-button [variant]="variant">Ajouter</button>', {
       imports: [UiButton],
@@ -45,6 +46,20 @@ describe('UiButton', () => {
     });
 
     expect(screen.getByRole('button', { name: 'Ajouter' })).toHaveClass(expectedClass);
+  });
+
+  it('ignores the size on the text variant', async () => {
+    const { container } = await render('<button ui-button variant="text" size="l" icon="plus">Annuler</button>', {
+      imports: [UiButton],
+    });
+
+    expect(screen.getByRole('button', { name: 'Annuler' })).toHaveClass(
+      'h-(--control)',
+      'px-(--space-2)',
+      'type-button-s',
+    );
+    expect(screen.getByRole('button', { name: 'Annuler' })).not.toHaveClass('h-(--control-l)');
+    expect(container.querySelector('svg')).toHaveAttribute('width', '18');
   });
 
   it('is full width only when block', async () => {

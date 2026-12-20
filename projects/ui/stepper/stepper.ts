@@ -63,6 +63,7 @@ export class UiStepper {
   readonly unit = input<string>();
   readonly decrementLabel = input('Moins');
   readonly incrementLabel = input('Plus');
+  readonly format = input<(value: number) => string>();
   readonly block = input(false);
 
   protected readonly buttonClasses = BUTTON_CLASSES;
@@ -75,7 +76,12 @@ export class UiStepper {
 
     return max !== undefined && this.higher() > max;
   });
-  protected readonly shown = computed(() => String(round(this.current())).replace('.', ','));
+  protected readonly shown = computed(() => {
+    const format = this.format();
+    const current = this.current();
+
+    return format ? format(current) : String(round(current)).replace('.', ',');
+  });
   protected readonly rowClasses = computed(() => ROW_CLASSES[this.block() ? 'block' : 'inline']);
   protected readonly valueClasses = computed(() => VALUE_CLASSES[this.block() ? 'block' : 'inline']);
 

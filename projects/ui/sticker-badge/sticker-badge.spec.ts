@@ -45,16 +45,37 @@ describe('UiStickerBadge', () => {
     expect(screen.getByRole('button', { name })).toBeInTheDocument();
   });
 
-  it('lets a label name the button', async () => {
-    await render('<button ui-sticker-badge title="Un" label="Mon nom"></button>', { imports: [UiStickerBadge] });
+  it('lets a label replace the state word of a button, keeping its content in the name', async () => {
+    await render('<button ui-sticker-badge title="Un" label="à refaire"></button>', { imports: [UiStickerBadge] });
 
-    expect(screen.getByRole('button', { name: 'Mon nom' })).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: /^Un\s*à refaire$/ });
+
+    expect(button).not.toHaveAttribute('aria-label');
   });
 
-  it('ignores a label on a static div', async () => {
+  it('makes a labelled static div an image carrying that name', async () => {
     await render('<div ui-sticker-badge title="Un" label="Mon nom"></div>', { imports: [UiStickerBadge] });
 
-    expect(screen.getByText('Un').parentElement).not.toHaveAttribute('aria-label');
+    const image = screen.getByRole('img', { name: 'Mon nom' });
+
+    expect(image).toHaveAttribute('aria-label', 'Mon nom');
+    expect(image).not.toHaveTextContent('obtenu');
+  });
+
+  it('leaves an unlabelled static div without role, name or state word', async () => {
+    const { container } = await render('<div ui-sticker-badge title="Un"></div>', { imports: [UiStickerBadge] });
+
+    const host = container.querySelector('div') as HTMLElement;
+
+    expect(host).not.toHaveAttribute('role');
+    expect(host).not.toHaveAttribute('aria-label');
+    expect(host).not.toHaveTextContent('obtenu');
+  });
+
+  it('keeps no native tooltip from the title attribute', async () => {
+    const { container } = await render('<div ui-sticker-badge title="Un"></div>', { imports: [UiStickerBadge] });
+
+    expect(container.querySelector('div')).not.toHaveAttribute('title');
   });
 
   it('shows the caption under the face', async () => {

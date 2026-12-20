@@ -96,4 +96,8 @@ Before considering a change done, run the same pipeline as CI: `format:check`, `
 - `ui-icon` is the one place SVG lives: other components render `<ui-icon>` and import it by package path. Aisle colours are data applied through `style` as `var(--<aisle>)`, never a class.
 - Components that attach to `button` default the host to `type="button"` in their constructor (a native `<button>` submits forms otherwise) unless the template sets a `type`; `a` hosts never get one. `Check`, `Button` and `Card` show the pattern.
 - A dependency edge of the DS graph that is only a type (`Badge` -> `AisleTag` for `Aisle`) still needs its `depRules` entry: Sheriff checks type imports.
+- A React behaviour "shown only when the callback is given" becomes an explicit boolean input in Angular, because an output cannot be detected (Toast `closable`).
+- A component with a `title` input drops the host's native tooltip with `'[attr.title]': 'null'`, since the static attribute stays on the host element.
+- Name a button from its content with sr-only spans (`<span class="sr-only">`) rather than an `aria-label` that differs from the visible text: axe fails it as `label-content-name-mismatch`.
+- Alert and Toast render their text after `afterNextRender`, into a live region that is already in the DOM, so that it is announced.
 - A merge made with `GITHUB_TOKEN` triggers no `push` workflow, which is why `dependabot-auto-merge.yml` uses the `DEPENDABOT_MERGE_TOKEN` secret when it exists. That secret only reaches runs Dependabot itself triggered, so the job checks `github.actor`: a branch update or a fix pushed by anyone else would otherwise re-arm auto-merge with `GITHUB_TOKEN`, and the merge would never build or deploy `main`.

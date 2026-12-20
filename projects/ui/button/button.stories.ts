@@ -58,7 +58,8 @@ const meta: Meta<ButtonArgs> = {
     variant: {
       control: 'select',
       options: [...BUTTON_VARIANTS],
-      description: 'Primary (pink) acts, secondary is outlined, ink is a strong neutral, mark (lime) means done.',
+      description:
+        'Primary (pink) acts, secondary is outlined, ink is a strong neutral, mark (lime) means done, text is a bare low-emphasis action that ignores the size.',
     },
     size: { control: 'select', options: [...BUTTON_SIZES], description: 'Large is 58px, medium is 44px.' },
     block: { control: 'boolean', description: 'Full width.' },
@@ -84,6 +85,10 @@ export const Ink: Story = {
 
 export const Mark: Story = {
   args: { variant: 'mark', label: "J'ai cuisiné" },
+};
+
+export const Text: Story = {
+  args: { variant: 'text', label: 'Plus tard' },
 };
 
 export const WithIcon: Story = {

@@ -169,4 +169,80 @@ describe('UiSheet', () => {
     expect(footer).toContainElement(screen.getByRole('button', { name: 'Terminer' }));
     expect(footer).toContainElement(screen.getByRole('button', { name: 'Garder' }));
   });
+
+  it('renders a disabled projected action as disabled', async () => {
+    await render(
+      '<ui-sheet title="Terminer"><button ui-button uiSheetActions disabled [block]="true">Terminer</button></ui-sheet>',
+      { imports },
+    );
+
+    expect(screen.getByRole('button', { name: 'Terminer' })).toBeDisabled();
+  });
+
+  it('gives the footer the full-bleed classes of the design system', async () => {
+    const { container } = await render(
+      '<ui-sheet title="Terminer"><button ui-button uiSheetActions>Terminer</button></ui-sheet>',
+      { imports },
+    );
+
+    expect(container.querySelector('.sticky')).toHaveClass('-mx-(--space-5)', 'px-(--space-5)', 'pb-[34px]');
+  });
+
+  describe('with a closeHref', () => {
+    const assign = vi.fn();
+
+    beforeEach(() => {
+      assign.mockClear();
+      vi.stubGlobal('location', { assign });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('turns the close control into a link and keeps no close button', async () => {
+      await render('<ui-sheet title="Terminer" closeHref="/liste" />', { imports });
+
+      const link = screen.getByRole('link', { name: 'Fermer' });
+
+      expect(link).toHaveAttribute('href', '/liste');
+      expect(link).toHaveClass('no-underline');
+      expect(screen.queryByRole('button', { name: 'Fermer' })).toBeNull();
+    });
+
+    it('navigates on a scrim click instead of closing', async () => {
+      const closed = vi.fn();
+      const { container } = await render('<ui-sheet closeHref="/liste" (closed)="closed()" />', {
+        imports,
+        componentProperties: { closed },
+      });
+
+      await userEvent.click(container.querySelector('.bg-\\(--scrim\\)') as HTMLElement);
+
+      expect(assign).toHaveBeenCalledWith('/liste');
+      expect(closed).not.toHaveBeenCalled();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    it('navigates on Escape instead of closing', async () => {
+      const closed = vi.fn();
+      await render('<ui-sheet closeHref="/liste" (closed)="closed()" />', {
+        imports,
+        componentProperties: { closed },
+      });
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(assign).toHaveBeenCalledWith('/liste');
+      expect(closed).not.toHaveBeenCalled();
+    });
+
+    it('does not navigate on Escape once closed', async () => {
+      await render('<ui-sheet [open]="false" closeHref="/liste" />', { imports });
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(assign).not.toHaveBeenCalled();
+    });
+  });
 });

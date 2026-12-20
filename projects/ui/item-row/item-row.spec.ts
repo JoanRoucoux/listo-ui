@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { UiItemRow } from './item-row';
+import { type ItemRowMode, UiItemRow } from './item-row';
 
 describe('UiItemRow', () => {
   it('is a plain pressed-state button named by its name', async () => {
@@ -149,5 +149,87 @@ describe('UiItemRow', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Beurre doux' }));
 
     expect(screen.getByRole('button', { name: 'Beurre doux' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('is the take mode by default: a checked row is struck through with a box', async () => {
+    const { container } = await render('<button ui-item-row name="Beurre doux" [checked]="true"></button>', {
+      imports: [UiItemRow],
+    });
+
+    expect(screen.getByText('Beurre doux')).toHaveClass('line-through');
+    expect(container.querySelector('[aria-hidden="true"]')).toHaveClass('bg-(--mark)');
+  });
+
+  it('keeps the name plain in pick mode but still draws the checked mark box', async () => {
+    const { container } = await render(
+      '<button ui-item-row name="Beurre doux" mode="pick" [checked]="true"></button>',
+      { imports: [UiItemRow] },
+    );
+
+    expect(screen.getByText('Beurre doux')).not.toHaveClass('line-through', 'text-(--muted)');
+    expect(container.querySelector('[aria-hidden="true"]')).toHaveClass('bg-(--mark)');
+    expect(screen.getByRole('button', { name: 'Beurre doux' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it.each<ItemRowMode>(['take', 'pick'])('toggles on click in %s mode', async (mode) => {
+    await render('<button ui-item-row name="Beurre doux" [mode]="mode"></button>', {
+      imports: [UiItemRow],
+      componentProperties: { mode },
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Beurre doux' }));
+
+    expect(screen.getByRole('button', { name: 'Beurre doux' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('is a static row on a div: no box, no pressed state, no toggle', async () => {
+    const { container } = await render(
+      '<div ui-item-row name="Beurre doux" mode="static" [checked]="true" quantity="250 g"></div>',
+      { imports: [UiItemRow] },
+    );
+
+    const row = container.querySelector('div') as HTMLElement;
+    await userEvent.click(row);
+
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(row).not.toHaveAttribute('aria-pressed');
+    expect(row).not.toHaveAttribute('type');
+    expect(row).not.toHaveClass('cursor-pointer', 'active:bg-(--paper-2)');
+    expect(row).toHaveClass('flex', 'min-h-(--row)');
+    expect(row.querySelector('[aria-hidden="true"]')).toBeNull();
+    expect(screen.getByText('Beurre doux')).not.toHaveClass('line-through');
+    expect(screen.getByText('250 g')).toBeInTheDocument();
+  });
+
+  it('keeps the separator on a static row', async () => {
+    const { container } = await render(
+      '<div ui-item-row name="Un" mode="static"></div><div ui-item-row name="Deux" mode="static" [separator]="false"></div>',
+      { imports: [UiItemRow] },
+    );
+
+    const [first, second] = Array.from(container.querySelectorAll('div'));
+
+    expect(first).toHaveClass('border-dashed');
+    expect(second).not.toHaveClass('border-dashed');
+  });
+
+  it('never binds aria-pressed nor toggles on a div host, whatever the mode', async () => {
+    const { container } = await render('<div ui-item-row name="Beurre doux"></div>', { imports: [UiItemRow] });
+
+    const row = container.querySelector('div') as HTMLElement;
+    await userEvent.click(row);
+
+    expect(row).not.toHaveAttribute('aria-pressed');
+    expect(row.querySelector('[aria-hidden="true"]')).not.toHaveClass('bg-(--mark)');
+  });
+
+  it('drops the button semantics of a button host in static mode', async () => {
+    await render('<button ui-item-row name="Beurre doux" mode="static"></button>', { imports: [UiItemRow] });
+
+    const row = screen.getByRole('button', { name: 'Beurre doux' });
+    await userEvent.click(row);
+
+    expect(row).not.toHaveAttribute('aria-pressed');
+    expect(row.querySelector('[aria-hidden="true"]')).toBeNull();
   });
 });

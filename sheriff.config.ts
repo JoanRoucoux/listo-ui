@@ -12,6 +12,7 @@ export const config: SheriffConfig = {
     'component:button': ['component:icon'],
     'component:icon-button': ['component:icon'],
     'component:badge': ['component:icon', 'component:aisle-tag'],
+    'component:tag': ['component:icon', 'component:aisle-tag'],
     'component:alert': ['component:icon'],
     'component:check': ['component:icon'],
     'component:field': ['component:icon', 'component:input', 'component:control'],

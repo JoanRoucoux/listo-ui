@@ -2,7 +2,7 @@ import { Component, ElementRef, computed, inject, input } from '@angular/core';
 
 import { type IconName, UiIcon } from '@joanroucoux/listo-ui/icon';
 
-export const BUTTON_VARIANTS = ['primary', 'secondary', 'ink', 'mark'] as const;
+export const BUTTON_VARIANTS = ['primary', 'secondary', 'ink', 'mark', 'text'] as const;
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 
 export const BUTTON_SIZES = ['l', 'm'] as const;
@@ -16,12 +16,15 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary: 'bg-transparent text-(--ink) shadow-(--outline) active:bg-(--paper-2)',
   ink: 'press bg-(--ink) text-(--paper) shadow-(--lift-l)',
   mark: 'press bg-(--mark) text-(--mark-ink) shadow-(--lift)',
+  text: 'bg-transparent text-(--ink)',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   l: 'h-(--control-l) px-(--space-6) type-button',
   m: 'h-(--control) px-(--space-4) type-button-s',
 };
+
+const TEXT_SIZE_CLASSES = 'h-(--control) px-(--space-2) type-button-s';
 
 const BLOCK_CLASSES = 'w-full';
 
@@ -30,7 +33,7 @@ const BLOCK_CLASSES = 'w-full';
   imports: [UiIcon],
   template: `
     @if (icon(); as name) {
-      <ui-icon [name]="name" [size]="size() === 'l' ? 22 : 18" />
+      <ui-icon [name]="name" [size]="iconSize()" />
     }
     <span><ng-content /></span>
   `,
@@ -44,10 +47,13 @@ export class UiButton {
   readonly block = input(false);
   readonly icon = input<IconName>();
 
-  protected readonly classes = computed(
-    () =>
-      `${BASE_CLASSES} ${VARIANT_CLASSES[this.variant()]} ${SIZE_CLASSES[this.size()]}${this.block() ? ' ' + BLOCK_CLASSES : ''}`,
-  );
+  protected readonly classes = computed(() => {
+    const variant = this.variant();
+    const sizing = variant === 'text' ? TEXT_SIZE_CLASSES : SIZE_CLASSES[this.size()];
+
+    return `${BASE_CLASSES} ${VARIANT_CLASSES[variant]} ${sizing}${this.block() ? ' ' + BLOCK_CLASSES : ''}`;
+  });
+  protected readonly iconSize = computed(() => (this.size() === 'l' && this.variant() !== 'text' ? 22 : 18));
 
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

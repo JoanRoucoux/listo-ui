@@ -18,6 +18,10 @@ const CLOSED_CLASSES = 'hidden';
 
 const PANEL_CLASSES =
   'rise no-scrollbar absolute inset-x-0 bottom-0 overflow-y-auto box-border pt-[10px] px-(--space-5) rounded-t-(--radius-sheet) bg-(--card) text-(--ink) shadow-(--glass-top) outline-none';
+const CLOSE_CLASSES =
+  'absolute top-(--space-2) right-(--space-3) inline-grid place-items-center size-(--control) rounded-(--radius-round) bg-transparent text-(--ink) no-underline shadow-(--outline) cursor-pointer';
+const FOOTER_CLASSES =
+  'sticky bottom-0 flex flex-col gap-(--space-3) -mx-(--space-5) px-(--space-5) bg-(--card) pt-(--space-3) pb-[34px]';
 const PANEL_PLAIN_CLASSES = 'pb-[34px]';
 const PANEL_ACTIONS_CLASSES = 'pb-0';
 
@@ -31,7 +35,7 @@ export class UiSheetActions {}
   imports: [UiIcon],
   template: `
     @if (open()) {
-      <div aria-hidden="true" class="absolute inset-0 bg-(--scrim)" (click)="close()"></div>
+      <div aria-hidden="true" class="absolute inset-0 bg-(--scrim)" (click)="dismiss()"></div>
       <section
         #panel
         aria-modal="true"
@@ -42,20 +46,21 @@ export class UiSheetActions {}
         [style.max-height.px]="maxHeight()"
       >
         <span aria-hidden="true" class="mx-auto block h-[5px] w-[44px] rounded-(--radius-pill) bg-(--rule)"></span>
-        <button
-          class="absolute top-(--space-2) right-(--space-3) inline-grid size-(--control) cursor-pointer place-items-center rounded-(--radius-round) bg-transparent text-(--ink) shadow-(--outline)"
-          type="button"
-          [attr.aria-label]="closeLabel()"
-          (click)="close()"
-        >
-          <ui-icon name="close" [size]="18" />
-        </button>
+        @if (closeHref(); as href) {
+          <a [attr.aria-label]="closeLabel()" [class]="closeClasses" [href]="href">
+            <ui-icon name="close" [size]="18" />
+          </a>
+        } @else {
+          <button type="button" [attr.aria-label]="closeLabel()" [class]="closeClasses" (click)="close()">
+            <ui-icon name="close" [size]="18" />
+          </button>
+        }
         @if (title()) {
           <h2 class="type-title-s m-0 mt-(--space-4) pr-(--row)" [id]="titleId">{{ title() }}</h2>
         }
         <ng-content />
         @if (hasActions()) {
-          <div class="sticky bottom-0 flex flex-col gap-(--space-3) bg-(--card) pt-(--space-3) pb-[34px]">
+          <div [class]="footerClasses">
             <ng-content select="[uiSheetActions]" />
           </div>
         }
@@ -72,10 +77,13 @@ export class UiSheet {
   readonly open = model(true);
   readonly title = input<string>();
   readonly closeLabel = input('Fermer');
+  readonly closeHref = input<string>();
   readonly maxHeight = input(790);
 
   readonly closed = output<void>();
 
+  protected readonly closeClasses = CLOSE_CLASSES;
+  protected readonly footerClasses = FOOTER_CLASSES;
   protected readonly titleId = 'ui-sheet-title-' + nextTitleId++;
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
@@ -96,9 +104,19 @@ export class UiSheet {
     this.closed.emit();
   }
 
+  protected dismiss(): void {
+    const href = this.closeHref();
+
+    if (href) {
+      window.location.assign(href);
+    } else {
+      this.close();
+    }
+  }
+
   protected onEscape(): void {
     if (this.open()) {
-      this.close();
+      this.dismiss();
     }
   }
 }

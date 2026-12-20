@@ -65,6 +65,20 @@ describe('UiStepper', () => {
     expect(screen.getByText('kg')).toHaveClass('type-small');
   });
 
+  it('shows the formatted figure inside the live region', async () => {
+    const format = (value: number): string => value + ' pers.';
+    const { container } = await render('<ui-stepper label="Portions" [value]="4" [format]="format" />', {
+      imports: [UiStepper],
+      componentProperties: { format },
+    });
+
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('4 pers.');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Plus' }));
+
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('5 pers.');
+  });
+
   it('takes custom button labels and a unit', async () => {
     await render(
       '<ui-stepper label="Portions" unit="portions" decrementLabel="Une portion de moins" incrementLabel="Une portion de plus" />',

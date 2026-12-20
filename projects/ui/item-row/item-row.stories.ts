@@ -2,7 +2,7 @@ import { AISLE_KEYS, type Aisle } from '@joanroucoux/listo-ui/aisle-tag';
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
-import { CHECK_PLACEMENTS, type CheckPlacement, UiItemRow } from './item-row';
+import { CHECK_PLACEMENTS, type CheckPlacement, ITEM_ROW_MODES, type ItemRowMode, UiItemRow } from './item-row';
 
 type ItemRowArgs = {
   name: string;
@@ -11,6 +11,7 @@ type ItemRowArgs = {
   addedBy: string | undefined;
   aisle: Aisle | undefined;
   aisleName: string | undefined;
+  mode: ItemRowMode;
   checkPlacement: CheckPlacement;
   checked: boolean;
   check: boolean;
@@ -29,6 +30,7 @@ const meta: Meta<ItemRowArgs> = {
 
 * For rows inside an aisle band or a card without padding: the list, the finish screen and the add-recipe sheet.
 * With \`checkPlacement="end"\` to put the box after the quantity.
+* With \`mode="pick"\` to choose rows without crossing them out (the add-recipe sheet), and \`mode="static"\` on a \`<div ui-item-row>\` for a read-only row.
 
 #### When not to use
 
@@ -37,9 +39,9 @@ const meta: Meta<ItemRowArgs> = {
 
 #### Accessibility
 
-* The whole row is a \`<button aria-pressed>\`: Enter and Space toggle it, and the box inside is decorative.
+* The whole row is a \`<button aria-pressed>\`: Enter and Space toggle it, and the box inside is decorative. A static row is a \`<div>\` with no role and no pressed state.
 * The sub-line comes from \`note\`, then \`addedBy\`, then the aisle: the aisle colour is always followed by its name.
-* A checked row mutes and strikes the name through, so the state never rests on colour alone.`,
+* A checked row in take mode mutes and strikes the name through, so the state never rests on colour alone.`,
       },
     },
   },
@@ -47,7 +49,7 @@ const meta: Meta<ItemRowArgs> = {
   render: (args) => ({
     props: args,
     template: `<div class="max-w-sm">
-  <button ui-item-row [name]="name" [quantity]="quantity" [note]="note" [addedBy]="addedBy" [aisle]="aisle" [aisleName]="aisleName" [checkPlacement]="checkPlacement" [(checked)]="checked" [check]="check" [separator]="separator" [disabled]="disabled"></button>
+  <button ui-item-row [name]="name" [quantity]="quantity" [note]="note" [addedBy]="addedBy" [aisle]="aisle" [aisleName]="aisleName" [mode]="mode" [checkPlacement]="checkPlacement" [(checked)]="checked" [check]="check" [separator]="separator" [disabled]="disabled"></button>
 </div>`,
   }),
   args: {
@@ -57,6 +59,7 @@ const meta: Meta<ItemRowArgs> = {
     addedBy: undefined,
     aisle: undefined,
     aisleName: undefined,
+    mode: 'take',
     checkPlacement: 'start',
     checked: false,
     check: true,
@@ -74,6 +77,12 @@ const meta: Meta<ItemRowArgs> = {
       description: 'With no note and no author, the sub-line shows the aisle dot and name.',
     },
     aisleName: { control: 'text', description: 'Full aisle name for that sub-line.' },
+    mode: {
+      control: 'select',
+      options: [...ITEM_ROW_MODES],
+      description:
+        'Take strikes a checked row through, pick only marks it, static is a plain row with no box and no press (use a div host).',
+    },
     checkPlacement: {
       control: 'select',
       options: [...CHECK_PLACEMENTS],
@@ -105,6 +114,20 @@ export const WithAisle: Story = {
 
 export const BoxAtEnd: Story = {
   args: { checkPlacement: 'end', note: undefined, checked: true },
+};
+
+export const Pick: Story = {
+  args: { mode: 'pick', checked: true },
+};
+
+export const Static: Story = {
+  render: (args) => ({
+    props: args,
+    template: `<div class="max-w-sm">
+  <div ui-item-row [name]="name" [quantity]="quantity" [note]="note" [mode]="mode" [separator]="separator"></div>
+</div>`,
+  }),
+  args: { mode: 'static', name: 'Beurre doux', quantity: '250 g', note: undefined },
 };
 
 export const NoBox: Story = {

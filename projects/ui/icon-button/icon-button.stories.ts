@@ -22,7 +22,7 @@ const meta: Meta<IconButtonArgs> = {
 
 #### When to use
 
-* Back and close on a screen or sheet: \`outline\`. A quiet header action: \`plain\`. A button lifted over content: \`lift\`. A strong round action or the current state of a toggle: \`ink\`.
+* Back and close on a screen or sheet: \`outline\`. A quiet header action: \`plain\`. A button lifted over content: \`lift\`. A strong round action or the current state of a toggle: \`ink\`. The main action of a header, such as adding: \`accent\`.
 * On an \`<a ui-icon-button>\` when the action is navigation.
 
 #### When not to use
@@ -57,7 +57,7 @@ const meta: Meta<IconButtonArgs> = {
     variant: {
       control: 'select',
       options: [...ICON_BUTTON_VARIANTS],
-      description: 'Outline, plain, lift (card with lift shadow) or ink (filled).',
+      description: 'Outline, plain, lift (card with lift shadow), ink (filled) or accent (pink rounded tile).',
     },
     pressed: { control: 'boolean', description: 'Sets aria-pressed when defined; leave unset for a plain action.' },
     disabled: { control: 'boolean', description: 'Native disabled attribute: dimmed, out of the tab order.' },
@@ -84,6 +84,10 @@ export const Ink: Story = {
 
 export const Disabled: Story = {
   args: { disabled: true },
+};
+
+export const Accent: Story = {
+  args: { variant: 'accent', icon: 'plus', label: 'Ajouter un article' },
 };
 
 export const AsLink: Story = {

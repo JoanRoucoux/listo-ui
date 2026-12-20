@@ -22,12 +22,20 @@ const FRESH_CLASSES = 'slap';
     >
       <ui-icon name="check" [size]="15" />
     </span>
-    <span class="sr-only">Remettre </span>
-    <span>{{ name() }}</span>
+    <span>
+      <span class="sr-only">Remettre </span>{{ name() }}
+      @if (quantity()) {
+        {{ ' ' }}
+      } @else {
+        <span class="sr-only">{{ tail() }}</span>
+      }
+    </span>
     @if (quantity()) {
-      <span>{{ quantity() }}</span>
+      <span>
+        {{ quantity() }}
+        <span class="sr-only">{{ tail() }}</span>
+      </span>
     }
-    <span class="sr-only"> sur la liste</span>
     @if (takenBy(); as who) {
       <span size="xs" ui-avatar [label]="'Pris par ' + who" [name]="who" [tone]="takenByTone()"></span>
     }
@@ -46,6 +54,7 @@ export class UiSticker {
   readonly takenByTone = input<StickerTakenByTone>('other');
   readonly fresh = input(false);
   readonly toggled = output<void>();
+  protected readonly tail = computed(() => ' sur la liste' + (this.takenBy() ? ', ' : ''));
   protected readonly fill = computed(() => 'var(--' + this.aisle() + ')');
   protected readonly classes = computed(() => (this.fresh() ? BASE_CLASSES + ' ' + FRESH_CLASSES : BASE_CLASSES));
 
