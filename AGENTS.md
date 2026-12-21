@@ -6,7 +6,7 @@ Guidance for AI coding agents working in this repository. See the [README](READM
 
 Listo UI, the Angular port of the Listo design system (a shared grocery list and recipes app for one household, identity "Sticker": warm paper, warm black ink, pink to act, lime for what is taken, die-cut rings on hard offset shadows). It mirrors the "Listo Design System" artifact component for component. It is a publishable Angular 22 component library (`projects/ui`, standalone components, zoneless, signals, prefix `ui`) developed and documented through Storybook. There is no application: Storybook is the only dev surface.
 
-Package manager: **pnpm** (version pinned in the `packageManager` field of package.json). Node 24 (`.nvmrc`).
+Package manager: **pnpm** (version pinned in the `packageManager` field of package.json). Node 26 (`.nvmrc`).
 
 ## Commands
 
@@ -81,7 +81,7 @@ Before considering a change done, run the same pipeline as CI: `format:check`, `
 - In Tailwind 4, never pair `outline-none` with a `focus-visible:outline-*` ring on one element: `outline-none` sets `outline-style: none` and the ring only sets the width, so no ring is drawn. A focus ring is an outline, never a box-shadow alone, because forced colors removes shadows.
 - TypeScript stays on 6.x (Dependabot ignores `>=7`): TypeScript 7 breaks `typescript-eslint` (via `ts-api-utils`). Do not bump until typescript-eslint supports TS 7. This is also why the Storybook framework is `@storybook/angular-vite`: the webpack `@storybook/angular` peer range only allows TS up to 5.
 - `pnpm-workspace.yaml` `allowBuilds` is required for native postinstall scripts (esbuild, ...): do not remove it.
-- pnpm 11 holds back versions younger than its `minimumReleaseAge`: a bump that needs a fresh version gets a temporary `minimumReleaseAgeExclude` entry in `pnpm-workspace.yaml`, removed once the version has aged.
+- pnpm holds back versions younger than its `minimumReleaseAge`: a bump that needs a fresh version gets a temporary `minimumReleaseAgeExclude` entry in `pnpm-workspace.yaml`, removed once the version has aged.
 - `playwright` comes from the `catalog` of `pnpm-workspace.yaml`, so `playwright install` and the Vitest browser provider use one version. Dependabot does not update catalog entries: bump it by hand along with `@vitest/browser-playwright`.
 - GitHub Actions in `.github/workflows/` are pinned by commit SHA with a `# vX.Y.Z` comment (Dependabot keeps them updated): when adding one, pin it the same way.
 - The required status check `ci` is the gate job of `ci.yml`, which needs `static`, `unit` and `storybook` and fails unless each result is `success` or `skipped` (`if: always()`, never `!cancelled()`, so a cancelled run turns the gate red). A new CI job must join its `needs`.
