@@ -8,13 +8,42 @@
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0"
   },
-  "dependencies": {
-    "tslib": "2.8.1"
-  },
   "sideEffects": false,
   "exports": {
     "./styles/*": {
       "default": "./styles/*"
-    }
+    },
+    ".": "./src/public-api.ts",
+    "./action-bar": "./action-bar/index.ts",
+    "./aisle-band": "./aisle-band/index.ts",
+    "./aisle-tag": "./aisle-tag/index.ts",
+    "./alert": "./alert/index.ts",
+    "./avatar": "./avatar/index.ts",
+    "./badge": "./badge/index.ts",
+    "./button": "./button/index.ts",
+    "./card": "./card/index.ts",
+    "./check": "./check/index.ts",
+    "./chip": "./chip/index.ts",
+    "./control": "./control/index.ts",
+    "./counter": "./counter/index.ts",
+    "./course-banner": "./course-banner/index.ts",
+    "./empty": "./empty/index.ts",
+    "./field": "./field/index.ts",
+    "./icon": "./icon/index.ts",
+    "./icon-button": "./icon-button/index.ts",
+    "./input": "./input/index.ts",
+    "./item-row": "./item-row/index.ts",
+    "./list-row": "./list-row/index.ts",
+    "./logo": "./logo/index.ts",
+    "./presence": "./presence/index.ts",
+    "./recipe-pill": "./recipe-pill/index.ts",
+    "./segmented": "./segmented/index.ts",
+    "./sheet": "./sheet/index.ts",
+    "./stepper": "./stepper/index.ts",
+    "./sticker": "./sticker/index.ts",
+    "./sticker-badge": "./sticker-badge/index.ts",
+    "./tab-bar": "./tab-bar/index.ts",
+    "./tag": "./tag/index.ts",
+    "./toast": "./toast/index.ts"
   }
 }
