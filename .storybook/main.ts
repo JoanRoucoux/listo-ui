@@ -30,6 +30,22 @@ const config: StorybookConfig = {
     sidebarOnboardingChecklist: false,
     menuOnboardingChecklist: false,
   },
+  storySorts: [
+    {
+      order: [
+        'Foundations',
+        ['Overview', 'Colors', 'Typography'],
+        'Brand',
+        'Actions',
+        'Forms',
+        'Data display',
+        'Lists',
+        'Feedback',
+        'Navigation',
+        'Overlays',
+      ],
+    },
+  ],
 };
 
 export default config;
