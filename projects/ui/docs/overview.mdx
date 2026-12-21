@@ -96,7 +96,7 @@ See [Colors](?path=/docs/foundations-colors--docs) for every token this resolves
 ## Contributing a component
 
 Components live one per folder in `projects/ui/`, each with its implementation, its spec and its stories side by side,
-and each one an entry point of its own (`ng-package.json` and `index.ts`), imported as `<package>/<folder>`.
+and each one an entry point of its own (`index.ts`, declared in the `exports` of `projects/ui/package.json`), imported as `<package>/<folder>`.
 `button` and `badge` are the reference implementations to copy the shape from, and `field` shows a component that
 depends on other entries: standalone, zoneless, signal `input()`s, and Tailwind utilities that read the tokens instead of
 hardcoding a color.
