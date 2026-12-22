@@ -12,6 +12,9 @@ export type TagSize = (typeof TAG_SIZES)[number];
 const BASE_CLASSES =
   'inline-flex items-center shrink-0 box-border gap-(--space-1) rounded-(--radius-pill) whitespace-nowrap select-none';
 
+const WRAP_BASE_CLASSES =
+  'inline-flex items-center box-border gap-(--space-1) rounded-(--radius-pill) select-none py-(--space-1) max-w-full min-w-0 whitespace-normal wrap-anywhere';
+
 const TONE_CLASSES: Record<TagTone, string> = {
   outline: 'bg-transparent text-(--ink) shadow-(--outline)',
   mark: 'bg-(--mark) text-(--mark-ink)',
@@ -24,6 +27,11 @@ const AISLE_CLASSES = 'text-(--r-ink) shadow-(--lift)';
 const SIZE_CLASSES: Record<TagSize, string> = {
   s: 'h-(--badge) px-(--space-3) type-label',
   m: 'h-[36px] px-(--space-4) type-button-s',
+};
+
+const WRAP_SIZE_CLASSES: Record<TagSize, string> = {
+  s: 'min-h-(--badge) px-(--space-3) type-label',
+  m: 'min-h-[36px] px-(--space-4) type-button-s',
 };
 
 @Component({
@@ -54,11 +62,14 @@ export class UiTag {
   readonly icon = input<IconName>();
   readonly check = input(false);
   readonly size = input<TagSize>('s');
+  readonly wrap = input(false);
 
   protected readonly classes = computed(() => {
     const look = this.aisle() ? AISLE_CLASSES : TONE_CLASSES[this.tone()];
 
-    return BASE_CLASSES + ' ' + look + ' ' + SIZE_CLASSES[this.size()];
+    const [base, sizes] = this.wrap() ? [WRAP_BASE_CLASSES, WRAP_SIZE_CLASSES] : [BASE_CLASSES, SIZE_CLASSES];
+
+    return base + ' ' + look + ' ' + sizes[this.size()];
   });
   protected readonly fill = computed(() => {
     const aisle = this.aisle();

@@ -85,6 +85,30 @@ describe('UiTag', () => {
     expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
   });
 
+  it('keeps one line at a fixed height by default', async () => {
+    await render('<ui-tag data-testid="tag">Végé</ui-tag>', { imports: [UiTag] });
+
+    const expected =
+      'inline-flex items-center shrink-0 box-border gap-(--space-1) rounded-(--radius-pill) whitespace-nowrap select-none bg-transparent text-(--ink) shadow-(--outline) h-(--badge) px-(--space-3) type-label';
+
+    expect([...screen.getByTestId('tag').classList].sort()).toEqual(expected.split(' ').sort());
+  });
+
+  it.each<[TagSize, string]>([
+    ['s', 'min-h-(--badge)'],
+    ['m', 'min-h-[36px]'],
+  ])('wraps its text inside its parent on the %s size', async (size, minHeight) => {
+    await render('<ui-tag data-testid="tag" [size]="size" [wrap]="true">Végé</ui-tag>', {
+      imports: [UiTag],
+      componentProperties: { size },
+    });
+
+    const tag = screen.getByTestId('tag');
+
+    expect(tag).toHaveClass(minHeight, 'py-(--space-1)', 'max-w-full', 'min-w-0', 'wrap-anywhere');
+    expect(tag).not.toHaveClass('whitespace-nowrap', 'shrink-0', 'h-(--badge)', 'h-[36px]');
+  });
+
   it('draws a decorative 12px tick disc with check', async () => {
     const { container } = await render('<ui-tag [check]="true">Sur la liste</ui-tag>', { imports: [UiTag] });
 

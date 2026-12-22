@@ -49,13 +49,28 @@ describe('UiSheet', () => {
   it('caps the height of the panel', async () => {
     await render('<ui-sheet title="Terminer" [maxHeight]="500" />', { imports });
 
-    expect(screen.getByRole('dialog')).toHaveStyle({ maxHeight: '500px' });
+    expect(screen.getByRole('dialog')).toHaveAttribute('style', 'max-height: min(500px, 100% - var(--space-6));');
   });
 
   it('defaults to a 790px cap', async () => {
     await render('<ui-sheet />', { imports });
 
-    expect(screen.getByRole('dialog')).toHaveStyle({ maxHeight: '790px' });
+    expect(screen.getByRole('dialog')).toHaveAttribute('style', 'max-height: min(790px, 100% - var(--space-6));');
+  });
+
+  it('is no wider than the column and its gutters, centred without a transform', async () => {
+    await render('<ui-sheet />', { imports });
+
+    const dialog = screen.getByRole('dialog');
+
+    expect(dialog).toHaveClass('inset-x-0', 'mx-auto', 'max-w-[calc(var(--column)+2*var(--space-5))]');
+    expect(dialog.className).not.toContain('translate');
+  });
+
+  it('keeps the close control in view while the panel scrolls', async () => {
+    await render('<ui-sheet />', { imports });
+
+    expect(screen.getByRole('button', { name: 'Fermer' }).parentElement).toHaveClass('sticky', 'top-0', 'h-0');
   });
 
   it('renders nothing when closed and opens again from the model', async () => {
@@ -153,7 +168,7 @@ describe('UiSheet', () => {
     const { container } = await render('<ui-sheet title="Terminer" />', { imports });
 
     expect(screen.getByRole('dialog')).toHaveClass('pb-(--safe-bottom)');
-    expect(container.querySelector('.sticky')).toBeNull();
+    expect(container.querySelector('.sticky.bottom-0')).toBeNull();
   });
 
   it('projects its actions into a sticky footer and moves the padding there', async () => {
@@ -162,7 +177,7 @@ describe('UiSheet', () => {
       { imports },
     );
 
-    const footer = container.querySelector('.sticky') as HTMLElement;
+    const footer = container.querySelector('.sticky.bottom-0') as HTMLElement;
 
     expect(screen.getByRole('dialog')).toHaveClass('pb-0');
     expect(footer).toHaveClass('bottom-0', 'flex-col', 'bg-(--card)');
@@ -185,7 +200,11 @@ describe('UiSheet', () => {
       { imports },
     );
 
-    expect(container.querySelector('.sticky')).toHaveClass('-mx-(--space-5)', 'px-(--space-5)', 'pb-(--safe-bottom)');
+    expect(container.querySelector('.sticky.bottom-0')).toHaveClass(
+      '-mx-(--space-5)',
+      'px-(--space-5)',
+      'pb-(--safe-bottom)',
+    );
   });
 
   it('gives focus back to the opener when it closes', async () => {

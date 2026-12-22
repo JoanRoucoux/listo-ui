@@ -97,6 +97,15 @@ describe('UiToast', () => {
     expect(floating).toHaveClass('absolute', 'z-(--z-toast)');
   });
 
+  it('is no wider than the column when floating', async () => {
+    await render('<ui-toast title="Un" /><ui-toast title="Deux" [floating]="true" />', { imports: [UiToast] });
+
+    const [plain, floating] = screen.getAllByRole('status');
+
+    expect(floating).toHaveClass('mx-auto', 'max-w-(--column)', 'inset-x-(--space-3)');
+    expect(plain).not.toHaveClass('max-w-(--column)');
+  });
+
   it('emits action from its action button', async () => {
     const action = vi.fn();
     await render('<ui-toast title="Vous avez retiré Beurre doux" actionLabel="Annuler" (action)="action()" />', {

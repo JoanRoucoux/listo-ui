@@ -14,6 +14,12 @@ type SheetArgs = {
   closed: () => void;
 };
 
+const FRAMES = {
+  desktop: { name: 'Desktop 1280x800', styles: { width: '1280px', height: '800px' } },
+  landscape: { name: 'Phone sideways 844x390', styles: { width: '844px', height: '390px' } },
+  phone: { name: 'Phone 390x844', styles: { width: '390px', height: '844px' } },
+};
+
 const meta: Meta<SheetArgs> = {
   title: 'Overlays/Sheet',
   parameters: {
@@ -46,7 +52,10 @@ const meta: Meta<SheetArgs> = {
   },
   decorators: [
     moduleMetadata({ imports: [UiSheet, UiSheetActions, UiButton] }),
-    (story) => ({ ...story(), template: `<div class="relative h-[640px] overflow-hidden">${story().template}</div>` }),
+    (story, { parameters }) => ({
+      ...story(),
+      template: `<div class="relative ${parameters['frame'] ?? 'h-[640px]'} overflow-hidden">${story().template}</div>`,
+    }),
   ],
   render: (args) => ({
     props: args,
@@ -164,3 +173,70 @@ export const ClosesOnButton: Story = {
 export const Short: Story = {
   args: { maxHeight: 300 },
 };
+
+const settled = (element: Element): Promise<unknown> =>
+  Promise.all(element.getAnimations().map((animation) => animation.finished));
+
+const framed = (viewport: keyof typeof FRAMES, width: number, height: number): Story => ({
+  tags: ['!autodocs'],
+  parameters: { frame: 'h-dvh', viewport: { options: FRAMES } },
+  globals: { viewport: { value: viewport } },
+  render: (args) => ({
+    props: { ...args, lines: Array.from({ length: 8 }, (_, index) => index + 1) },
+    template: `
+      <ui-sheet [(open)]="open" [title]="title" [closeLabel]="closeLabel" [maxHeight]="maxHeight" (closed)="closed()">
+        @for (line of lines; track line) {
+          <p class="type-body m-0 mt-(--space-3) text-(--muted)">Article {{ line }} à reporter sur la prochaine liste.</p>
+        }
+        <button ui-button uiSheetActions type="button" [block]="true">Terminer</button>
+        <button ui-button uiSheetActions type="button" variant="secondary" [block]="true">Garder sur la liste</button>
+      </ui-sheet>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dialog = canvas.getByRole('dialog');
+    const close = canvas.getByRole('button', { name: 'Fermer' });
+    const title = canvas.getByRole('heading', { level: 2 });
+    const footer = canvas.getByRole('button', { name: 'Terminer' }).parentElement as HTMLElement;
+    const last = canvas.getByText(/^Article 8 /);
+
+    await expect([window.innerWidth, window.innerHeight]).toEqual([width, height]);
+    await settled(dialog);
+
+    const assertInPlace = async (): Promise<void> => {
+      const panel = dialog.getBoundingClientRect();
+      const frame = (canvasElement.firstElementChild as HTMLElement).getBoundingClientRect();
+      const cross = close.getBoundingClientRect();
+      const actions = footer.getBoundingClientRect();
+
+      await expect(panel.width).toBe(Math.min(width, 488));
+      await expect(Math.abs(panel.left - frame.left - (frame.right - panel.right))).toBeLessThanOrEqual(1);
+      await expect(panel.bottom).toBe(frame.bottom);
+      await expect(panel.top).toBeGreaterThanOrEqual(24);
+      await expect(cross.top).toBeGreaterThanOrEqual(panel.top);
+      await expect(cross.bottom).toBeLessThanOrEqual(height);
+      await expect(
+        close.contains(document.elementFromPoint(cross.left + cross.width / 2, cross.top + cross.height / 2)),
+      ).toBe(true);
+      await expect(actions.bottom).toBeLessThanOrEqual(height);
+      await expect(actions.top - cross.bottom).toBeGreaterThan(64);
+    };
+
+    await assertInPlace();
+    await expect(title.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+
+    dialog.scrollTop = dialog.scrollHeight;
+
+    await assertInPlace();
+    await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(footer.getBoundingClientRect().top + 1);
+
+    dialog.scrollTop = 0;
+  },
+});
+
+export const Desktop: Story = framed('desktop', 1280, 800);
+
+export const Landscape: Story = framed('landscape', 844, 390);
+
+export const Phone: Story = { ...framed('phone', 390, 844), tags: ['!dev', '!autodocs'] };

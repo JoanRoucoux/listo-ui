@@ -101,6 +101,12 @@ describe('Design tokens', () => {
   );
 });
 
+describe('Layout tokens', () => {
+  it('declares the column width', () => {
+    expect(declaration('column')).toBe('448px');
+  });
+});
+
 describe('Design tokens contrast', () => {
   it.each(
     SCHEMES.flatMap(
