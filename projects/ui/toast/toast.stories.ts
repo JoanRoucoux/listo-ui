@@ -19,6 +19,12 @@ type ToastArgs = {
   closed: () => void;
 };
 
+const FRAMES = {
+  desktop: { name: 'Desktop 1280x800', styles: { width: '1280px', height: '800px' } },
+  landscape: { name: 'Phone sideways 844x390', styles: { width: '844px', height: '390px' } },
+  phone: { name: 'Phone 390x844', styles: { width: '390px', height: '844px' } },
+};
+
 const meta: Meta<ToastArgs> = {
   title: 'Feedback/Toast',
   parameters: {
@@ -136,3 +142,28 @@ export const EmitsClosed: Story = {
     await expect(args.closed).toHaveBeenCalledTimes(1);
   },
 };
+
+const framed = (viewport: keyof typeof FRAMES, width: number, height: number): Story => ({
+  tags: ['!autodocs'],
+  args: { floating: true },
+  parameters: { viewport: { options: FRAMES } },
+  globals: { viewport: { value: viewport } },
+  play: async ({ canvasElement }) => {
+    const toast = await within(canvasElement).findByRole('status');
+
+    await expect([window.innerWidth, window.innerHeight]).toEqual([width, height]);
+    await Promise.all(toast.getAnimations().map((animation) => animation.finished));
+
+    const box = toast.getBoundingClientRect();
+    const frame = (toast.closest('.relative') as HTMLElement).getBoundingClientRect();
+
+    await expect(box.width).toBe(Math.min(frame.width - 24, 448));
+    await expect(Math.abs(box.left - frame.left - (frame.right - box.right))).toBeLessThanOrEqual(1);
+  },
+});
+
+export const Desktop: Story = framed('desktop', 1280, 800);
+
+export const Landscape: Story = framed('landscape', 844, 390);
+
+export const Phone: Story = { ...framed('phone', 390, 844), tags: ['!dev', '!autodocs'] };

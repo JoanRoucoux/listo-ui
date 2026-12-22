@@ -9,7 +9,8 @@ export type ToastWhoTone = (typeof TOAST_WHO_TONES)[number];
 
 const BASE_CLASSES =
   'drop flex items-center gap-(--space-3) box-border min-h-(--row) py-(--space-2) pr-(--space-2) pl-(--space-3) rounded-(--radius-tile) bg-(--card) text-(--ink) shadow-[var(--lift),var(--float)]';
-const FLOATING_CLASSES = 'absolute top-[max(50px,env(safe-area-inset-top))] inset-x-(--space-3) z-(--z-toast)';
+const FLOATING_CLASSES =
+  'absolute top-[max(50px,env(safe-area-inset-top))] inset-x-(--space-3) mx-auto max-w-(--column) z-(--z-toast)';
 const CLOAKED_CLASSES = 'sr-only';
 
 @Component({

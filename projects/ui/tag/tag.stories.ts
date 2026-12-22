@@ -11,6 +11,7 @@ type TagArgs = {
   icon: IconName | undefined;
   check: boolean;
   size: TagSize;
+  wrap: boolean;
   label: string;
 };
 
@@ -42,7 +43,7 @@ const meta: Meta<TagArgs> = {
   decorators: [moduleMetadata({ imports: [UiTag] })],
   render: (args) => ({
     props: args,
-    template: `<ui-tag [tone]="tone" [aisle]="aisle" [icon]="icon" [check]="check" [size]="size">{{ label }}</ui-tag>`,
+    template: `<ui-tag [tone]="tone" [aisle]="aisle" [icon]="icon" [check]="check" [size]="size" [wrap]="wrap">{{ label }}</ui-tag>`,
   }),
   args: {
     tone: 'outline',
@@ -50,6 +51,7 @@ const meta: Meta<TagArgs> = {
     icon: undefined,
     check: false,
     size: 's',
+    wrap: false,
     label: '35 min',
   },
   argTypes: {
@@ -66,6 +68,10 @@ const meta: Meta<TagArgs> = {
     icon: { control: 'select', options: [undefined, ...ICON_NAMES], description: 'Icon drawn before the text.' },
     check: { control: 'boolean', description: 'Round lime tick disc before the text, the done sticker.' },
     size: { control: 'select', options: [...TAG_SIZES], description: 'Height: 28px (s) or 36px (m).' },
+    wrap: {
+      control: 'boolean',
+      description: 'Lets a long text wrap inside the parent, the height becoming a minimum.',
+    },
     label: { control: 'text', description: 'Story-only text projected inside the tag.' },
   },
 };
@@ -102,5 +108,28 @@ export const ShowsItsText: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByText(args.label)).toBeInTheDocument();
+  },
+};
+
+export const Wrapping: Story = {
+  args: {
+    wrap: true,
+    size: 'm',
+    tone: 'ink',
+    icon: 'cloud-off',
+    label: 'Hors connexion, la liste sera synchronisée au retour du réseau',
+  },
+  render: (args) => ({
+    props: args,
+    template: `<div class="w-60"><ui-tag [tone]="tone" [icon]="icon" [size]="size" [wrap]="wrap">{{ label }}</ui-tag></div>`,
+  }),
+  play: async ({ args, canvasElement }) => {
+    const tag = within(canvasElement).getByText(args.label).parentElement as HTMLElement;
+    const box = tag.getBoundingClientRect();
+    const parent = (tag.parentElement as HTMLElement).parentElement as HTMLElement;
+
+    await expect(box.width).toBeLessThanOrEqual(parent.getBoundingClientRect().width);
+    await expect(box.height).toBeGreaterThan(36);
+    await expect(tag.scrollWidth).toBeLessThanOrEqual(tag.clientWidth);
   },
 };
