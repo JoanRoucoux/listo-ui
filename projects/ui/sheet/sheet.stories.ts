@@ -18,6 +18,7 @@ const FRAMES = {
   desktop: { name: 'Desktop 1280x800', styles: { width: '1280px', height: '800px' } },
   landscape: { name: 'Phone sideways 844x390', styles: { width: '844px', height: '390px' } },
   phone: { name: 'Phone 390x844', styles: { width: '390px', height: '844px' } },
+  tiny: { name: 'Very short 844x260', styles: { width: '844px', height: '260px' } },
 };
 
 const meta: Meta<SheetArgs> = {
@@ -101,7 +102,10 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByRole('dialog', { name: 'Terminer les courses' })).toHaveFocus();
+    const dialog = canvas.getByRole('dialog', { name: 'Terminer les courses' });
+
+    await expect(dialog).toHaveFocus();
+    await expect(scrollerOf(canvas.getByText(/^Ce qui reste/))).not.toHaveAttribute('tabindex');
   },
 };
 
@@ -177,12 +181,28 @@ export const Short: Story = {
 const settled = (element: Element): Promise<unknown> =>
   Promise.all(element.getAnimations().map((animation) => animation.finished));
 
+const scrollerOf = (element: Element): HTMLElement => {
+  let parent = element.parentElement as HTMLElement;
+
+  while (getComputedStyle(parent).overflowY !== 'auto') {
+    parent = parent.parentElement as HTMLElement;
+  }
+
+  return parent;
+};
+
+const hits = (element: Element): boolean => {
+  const box = element.getBoundingClientRect();
+
+  return element.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+};
+
 const framed = (viewport: keyof typeof FRAMES, width: number, height: number): Story => ({
   tags: ['!autodocs'],
   parameters: { frame: 'h-dvh', viewport: { options: FRAMES } },
   globals: { viewport: { value: viewport } },
   render: (args) => ({
-    props: { ...args, lines: Array.from({ length: 8 }, (_, index) => index + 1) },
+    props: { ...args, lines: Array.from({ length: 30 }, (_, index) => index + 1) },
     template: `
       <ui-sheet [(open)]="open" [title]="title" [closeLabel]="closeLabel" [maxHeight]="maxHeight" (closed)="closed()">
         @for (line of lines; track line) {
@@ -198,8 +218,9 @@ const framed = (viewport: keyof typeof FRAMES, width: number, height: number): S
     const dialog = canvas.getByRole('dialog');
     const close = canvas.getByRole('button', { name: 'Fermer' });
     const title = canvas.getByRole('heading', { level: 2 });
-    const footer = canvas.getByRole('button', { name: 'Terminer' }).parentElement as HTMLElement;
-    const last = canvas.getByText(/^Article 8 /);
+    const terminer = canvas.getByRole('button', { name: 'Terminer' });
+    const last = canvas.getByText(/^Article 30 /);
+    const body = scrollerOf(last);
 
     await expect([window.innerWidth, window.innerHeight]).toEqual([width, height]);
     await settled(dialog);
@@ -207,31 +228,29 @@ const framed = (viewport: keyof typeof FRAMES, width: number, height: number): S
     const assertInPlace = async (): Promise<void> => {
       const panel = dialog.getBoundingClientRect();
       const frame = (canvasElement.firstElementChild as HTMLElement).getBoundingClientRect();
-      const cross = close.getBoundingClientRect();
-      const actions = footer.getBoundingClientRect();
 
       await expect(panel.width).toBe(Math.min(width, 488));
       await expect(Math.abs(panel.left - frame.left - (frame.right - panel.right))).toBeLessThanOrEqual(1);
       await expect(panel.bottom).toBe(frame.bottom);
       await expect(panel.top).toBeGreaterThanOrEqual(24);
-      await expect(cross.top).toBeGreaterThanOrEqual(panel.top);
-      await expect(cross.bottom).toBeLessThanOrEqual(height);
-      await expect(
-        close.contains(document.elementFromPoint(cross.left + cross.width / 2, cross.top + cross.height / 2)),
-      ).toBe(true);
-      await expect(actions.bottom).toBeLessThanOrEqual(height);
-      await expect(actions.top - cross.bottom).toBeGreaterThan(64);
+      await expect(close.getBoundingClientRect().top - panel.top).toBe(8);
+      await expect(panel.right - close.getBoundingClientRect().right).toBe(12);
+      await expect(hits(close)).toBe(true);
+      await expect(hits(terminer)).toBe(true);
+      await expect(dialog.scrollTop).toBe(0);
+      await expect(body.getBoundingClientRect().height).toBeGreaterThan(64);
     };
 
+    await expect(body).toHaveAttribute('tabindex', '0');
     await assertInPlace();
     await expect(title.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
 
-    dialog.scrollTop = dialog.scrollHeight;
+    body.scrollTop = body.scrollHeight;
 
     await assertInPlace();
-    await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(footer.getBoundingClientRect().top + 1);
+    await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(body.getBoundingClientRect().bottom);
 
-    dialog.scrollTop = 0;
+    body.scrollTop = 0;
   },
 });
 
@@ -240,3 +259,115 @@ export const Desktop: Story = framed('desktop', 1280, 800);
 export const Landscape: Story = framed('landscape', 844, 390);
 
 export const Phone: Story = { ...framed('phone', 390, 844), tags: ['!dev', '!autodocs'] };
+
+const withRows = (viewport: keyof typeof FRAMES, title: string | undefined): Story => ({
+  tags: ['!dev', '!autodocs'],
+  args: { title, maxHeight: 800 },
+  parameters: { frame: 'h-dvh', viewport: { options: FRAMES } },
+  globals: { viewport: { value: viewport } },
+  render: (args) => ({
+    props: { ...args, rows: Array.from({ length: 30 }, (_, index) => index + 1) },
+    template: `
+      <ui-sheet [(open)]="open" [title]="title" [closeLabel]="closeLabel" [maxHeight]="maxHeight" (closed)="closed()">
+        @for (row of rows; track row) {
+          <button type="button" aria-pressed="true" class="type-item flex h-(--row) w-full shrink-0 items-center justify-between bg-transparent p-0 text-(--ink)">
+            <span>Article {{ row }}</span>
+            <span data-tick class="size-(--badge) rounded-(--radius-round) bg-(--mark)"></span>
+          </button>
+        }
+        <button ui-button uiSheetActions type="button" [block]="true">Terminer</button>
+        <button ui-button uiSheetActions type="button" variant="secondary" [block]="true">Garder sur la liste</button>
+      </ui-sheet>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dialog = canvas.getByRole('dialog');
+    const rows = canvas.getAllByRole('button', { name: /^Article / });
+    const close = canvas.getByRole('button', { name: 'Fermer' });
+    const terminer = canvas.getByRole('button', { name: 'Terminer' });
+    const actions = terminer.parentElement as HTMLElement;
+    const body = scrollerOf(rows[0] as HTMLElement);
+
+    await settled(dialog);
+
+    for (let top = 0; top <= body.scrollHeight - body.clientHeight + 16; top += 17) {
+      body.scrollTop = top;
+
+      const clip = body.getBoundingClientRect();
+      const covered = rows.filter((row) => {
+        const tick = row.querySelector('[data-tick]') as HTMLElement;
+        const box = tick.getBoundingClientRect();
+        const centre = box.top + box.height / 2;
+
+        return centre > clip.top && centre < clip.bottom && !hits(tick);
+      });
+
+      await expect(covered).toEqual([]);
+      await expect(clip.top).toBeGreaterThanOrEqual(title ? close.getBoundingClientRect().bottom : 0);
+      await expect(terminer.getBoundingClientRect().top - clip.bottom).toBeGreaterThanOrEqual(12);
+      if (title) {
+        const heading = canvas.getByRole('heading', { name: title });
+        const { left, bottom } = heading.getBoundingClientRect();
+        await expect(document.elementFromPoint(left + 8, bottom - 2)).toBe(heading);
+      }
+      await expect(clip.right - Number.parseFloat(getComputedStyle(body).paddingRight)).toBeLessThanOrEqual(
+        title ? clip.right : close.getBoundingClientRect().left,
+      );
+      await expect(hits(close)).toBe(true);
+      await expect(hits(terminer)).toBe(true);
+    }
+
+    body.scrollTop = 0;
+    dialog.focus();
+    await userEvent.tab();
+    await expect(close).toHaveFocus();
+
+    for (const row of rows) {
+      await userEvent.tab();
+      await expect(row).toHaveFocus();
+
+      const box = row.getBoundingClientRect();
+      const clip = body.getBoundingClientRect();
+
+      await expect(box.top).toBeGreaterThanOrEqual(clip.top - 1);
+      await expect(box.bottom).toBeLessThanOrEqual(Math.min(clip.bottom, actions.getBoundingClientRect().top) + 1);
+      await expect(hits(row)).toBe(true);
+    }
+
+    body.scrollTop = 0;
+  },
+});
+
+export const RowsOnAPhone: Story = withRows('phone', 'Terminer les courses');
+
+export const RowsSideways: Story = withRows('landscape', 'Terminer les courses');
+
+const untitled = withRows('phone', undefined);
+
+export const RowsWithoutTitle: Story = {
+  ...untitled,
+  parameters: { ...untitled.parameters, a11y: { config: { rules: [{ id: 'aria-dialog-name', enabled: false }] } } },
+};
+
+export const Tiny: Story = {
+  ...framed('tiny', 844, 260),
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dialog = canvas.getByRole('dialog');
+    const close = canvas.getByRole('button', { name: 'Fermer' });
+
+    await expect(window.innerHeight).toBe(260);
+    await settled(dialog);
+    await expect(hits(close)).toBe(true);
+    await expect(hits(canvas.getByText(/^Article 1 /))).toBe(true);
+    await expect(getComputedStyle(scrollerOf(canvas.getByText(/^Article 1 /))).overscrollBehaviorY).toBe('auto');
+
+    for (const name of ['Terminer', 'Garder sur la liste']) {
+      const action = canvas.getByRole('button', { name });
+      action.scrollIntoView();
+      await expect(hits(action)).toBe(true);
+    }
+  },
+};

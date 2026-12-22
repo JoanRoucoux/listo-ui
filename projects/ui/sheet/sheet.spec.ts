@@ -67,10 +67,40 @@ describe('UiSheet', () => {
     expect(dialog.className).not.toContain('translate');
   });
 
-  it('keeps the close control in view while the panel scrolls', async () => {
-    await render('<ui-sheet />', { imports });
+  it('scrolls its body alone, between a header and the actions', async () => {
+    await render('<ui-sheet title="Terminer"><p>Corps</p><button ui-button uiSheetActions>Garder</button></ui-sheet>', {
+      imports,
+    });
 
-    expect(screen.getByRole('button', { name: 'Fermer' }).parentElement).toHaveClass('sticky', 'top-0', 'h-0');
+    const dialog = screen.getByRole('dialog');
+    const body = screen.getByText('Corps').parentElement as HTMLElement;
+    const header = screen.getByRole('heading').parentElement as HTMLElement;
+
+    expect(dialog).toHaveClass('flex', 'flex-col');
+    expect(body).toHaveClass('min-h-0', 'overflow-y-auto', 'overscroll-contain', 'no-scrollbar');
+    expect(header).toHaveClass('shrink-0');
+    expect(header).toContainElement(screen.getByRole('button', { name: 'Fermer' }));
+    expect(body).not.toContainElement(header);
+    expect(body).not.toContainElement(screen.getByRole('button', { name: 'Garder' }));
+  });
+
+  it('keeps the side of the close control free for content without a title', async () => {
+    await render('<ui-sheet><p>Corps</p></ui-sheet><ui-sheet title="Titre"><p>Autre</p></ui-sheet>', { imports });
+
+    expect(screen.getByText('Corps').parentElement).toHaveClass('pr-(--row)');
+    expect(screen.getByText('Autre').parentElement).not.toHaveClass('pr-(--row)');
+  });
+
+  it('makes a scrolling body with nothing focusable a Tab stop, and only then', async () => {
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(500);
+
+    await render('<ui-sheet><p>Seul</p></ui-sheet><ui-sheet><button type="button">Ligne</button></ui-sheet>', {
+      imports,
+    });
+
+    expect(screen.getByText('Seul').parentElement).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('button', { name: 'Ligne' }).parentElement).not.toHaveAttribute('tabindex');
+    vi.restoreAllMocks();
   });
 
   it('renders nothing when closed and opens again from the model', async () => {
@@ -165,22 +195,21 @@ describe('UiSheet', () => {
   });
 
   it('has a plain bottom padding and no footer without actions', async () => {
-    const { container } = await render('<ui-sheet title="Terminer" />', { imports });
+    const { container } = await render('<ui-sheet title="Terminer"><p>Corps</p></ui-sheet>', { imports });
 
-    expect(screen.getByRole('dialog')).toHaveClass('pb-(--safe-bottom)');
-    expect(container.querySelector('.sticky.bottom-0')).toBeNull();
+    expect(screen.getByText('Corps').parentElement).toHaveClass('pb-(--safe-bottom)');
+    expect(container.querySelector('[data-sheet-actions]')).toBeNull();
   });
 
-  it('projects its actions into a sticky footer and moves the padding there', async () => {
+  it('projects its actions into a footer and moves the safe area there', async () => {
     const { container } = await render(
       '<ui-sheet title="Terminer"><button ui-button uiSheetActions [block]="true">Terminer</button><button ui-button uiSheetActions variant="secondary" [block]="true">Garder</button></ui-sheet>',
       { imports },
     );
 
-    const footer = container.querySelector('.sticky.bottom-0') as HTMLElement;
+    const footer = container.querySelector('[data-sheet-actions]') as HTMLElement;
 
-    expect(screen.getByRole('dialog')).toHaveClass('pb-0');
-    expect(footer).toHaveClass('bottom-0', 'flex-col', 'bg-(--card)');
+    expect(footer).toHaveClass('shrink-0', 'flex-col', 'pt-(--space-3)', 'pb-(--safe-bottom)');
     expect(footer).toContainElement(screen.getByRole('button', { name: 'Terminer' }));
     expect(footer).toContainElement(screen.getByRole('button', { name: 'Garder' }));
   });
@@ -194,17 +223,13 @@ describe('UiSheet', () => {
     expect(screen.getByRole('button', { name: 'Terminer' })).toBeDisabled();
   });
 
-  it('gives the footer the full-bleed classes of the design system', async () => {
+  it('gives the footer the side padding of the panel', async () => {
     const { container } = await render(
       '<ui-sheet title="Terminer"><button ui-button uiSheetActions>Terminer</button></ui-sheet>',
       { imports },
     );
 
-    expect(container.querySelector('.sticky.bottom-0')).toHaveClass(
-      '-mx-(--space-5)',
-      'px-(--space-5)',
-      'pb-(--safe-bottom)',
-    );
+    expect(container.querySelector('[data-sheet-actions]')).toHaveClass('px-(--space-5)', 'pb-(--safe-bottom)');
   });
 
   it('gives focus back to the opener when it closes', async () => {
