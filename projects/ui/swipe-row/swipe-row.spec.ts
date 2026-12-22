@@ -61,6 +61,33 @@ describe('UiSwipeRow', () => {
     expect(screen.getByRole('button', { name: 'Retirer Bananes' })).toHaveClass('bg-(--error)', 'text-(--card)');
   });
 
+  it('opens and closes from its pointer button without pressing the row', async () => {
+    const { front, checked, action, settle } = await setup();
+    const more = front.querySelector(':scope > button[aria-hidden]') as HTMLElement;
+
+    await userEvent.click(more);
+    settle();
+    expect(front).toHaveStyle({ translate: '-168px 0' });
+
+    await userEvent.click(more);
+    settle();
+    expect(front).toHaveStyle({ translate: '0px 0' });
+    expect(checked).not.toHaveBeenCalled();
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it('keeps its pointer button out of touch screens, the tab order and the accessibility tree', async () => {
+    const { front } = await setup();
+    const more = front.querySelector(':scope > button[aria-hidden]') as HTMLElement;
+
+    expect(more).toHaveClass('hidden', 'pointer-fine:flex');
+    expect(more).toHaveAttribute('tabindex', '-1');
+    expect(front).toHaveClass('pointer-fine:[--row-end:var(--control)]');
+    expect(screen.getAllByRole('button').map((button) => button.textContent?.trim())).toHaveLength(4);
+    await userEvent.click(more);
+    expect(more).not.toHaveFocus();
+  });
+
   it('follows the finger, then stays open past a quarter of the actions', async () => {
     const { front, point } = await setup();
 
