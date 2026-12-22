@@ -12,9 +12,9 @@ export const ITEM_ROW_MODES = ['take', 'pick', 'static'] as const;
 export type ItemRowMode = (typeof ITEM_ROW_MODES)[number];
 
 const BASE_CLASSES =
-  'flex items-center gap-(--space-3) w-full min-h-(--row) py-(--space-3) px-(--space-4) box-border border-0 bg-transparent text-(--ink) text-left cursor-pointer select-none focus-visible:outline-offset-[-3px] active:bg-(--paper-2) disabled:opacity-45 disabled:cursor-not-allowed';
+  'flex items-center gap-(--space-3) w-full min-h-(--row) py-(--space-3) pl-(--space-4) pr-(--row-end,var(--space-4)) box-border border-0 bg-transparent text-(--ink) text-left cursor-pointer select-none focus-visible:outline-offset-[-3px] active:bg-(--paper-2) disabled:opacity-45 disabled:cursor-not-allowed';
 const STATIC_CLASSES =
-  'flex items-center gap-(--space-3) w-full min-h-(--row) py-(--space-3) px-(--space-4) box-border text-(--ink) text-left';
+  'flex items-center gap-(--space-3) w-full min-h-(--row) py-(--space-3) pl-(--space-4) pr-(--row-end,var(--space-4)) box-border text-(--ink) text-left';
 const SEPARATOR_CLASSES = 'border-t-2 border-dashed border-(--rule)';
 const NAME_CLASSES = 'type-item';
 const NAME_DONE_CLASSES = 'type-item text-(--muted) line-through';

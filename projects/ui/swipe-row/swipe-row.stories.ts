@@ -32,6 +32,7 @@ const meta: Meta<SwipeRowArgs> = {
 #### Accessibility
 
 * The actions are real buttons, named by their label followed by \`name\`. The keyboard and a screen reader reach them after the row, which opens when one of them takes the keyboard focus.
+* With a mouse or a trackpad, a "more" button at the end of the row uncovers the same actions. It is hidden on touch screens, and from the keyboard and screen readers, which already reach the actions.
 * A vertical move stays a scroll. The click that ends a swipe never presses the row, and a tap on an open row only closes it.
 * A tap elsewhere closes the row, so only one is open at a time. \`open\` is a model.
 * Under reduced motion the row moves without a transition.`,
@@ -100,6 +101,23 @@ export const OpensForTheKeyboard: Story = {
 
     await expect(canvas.getByRole('button', { name: 'Modifier Bananes' })).toHaveFocus();
     await waitFor(() => expect(front.style.translate).toBe('-168px'));
+  },
+};
+
+export const OpensWithThePointer: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const front = canvas.getByRole('button', { name: /^Bananes/ }).parentElement as HTMLElement;
+    const more = front.querySelector(':scope > button[aria-hidden]') as HTMLElement;
+
+    await expect(more).toBeVisible();
+    await expect(canvas.getByText('×6').getBoundingClientRect().right).toBeLessThanOrEqual(
+      more.getBoundingClientRect().left,
+    );
+    await userEvent.click(more);
+
+    await waitFor(() => expect(front.style.translate).toBe('-168px'));
+    await expect(args.checkedChange).not.toHaveBeenCalled();
   },
 };
 

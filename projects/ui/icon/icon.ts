@@ -35,6 +35,7 @@ export const ICONS = {
   minus: stroked(3, path('M5 12h14')),
   close: stroked(3, path('M6 6l12 12M18 6 6 18')),
   check: stroked(3.4, path('m5 12.5 4.5 4.5L19 7.5')),
+  more: filled(circle(5, 12, 2), circle(12, 12, 2), circle(19, 12, 2)),
   search: stroked(2.6, circle(11, 11, 6.5), path('m16 16 4.5 4.5')),
   pencil: stroked(2.6, path('M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z')),
   link: stroked(

@@ -21,7 +21,9 @@ type Drag = {
   on: boolean;
 };
 
-const FRONT_CLASSES = 'relative z-1 bg-(--card)';
+const FRONT_CLASSES = 'relative z-1 bg-(--card) pointer-fine:[--row-end:var(--control)]';
+const MORE_CLASSES =
+  'hidden pointer-fine:flex absolute inset-y-0 right-0 w-(--control) items-center justify-center border-0 bg-transparent text-(--ink) cursor-pointer select-none';
 const SETTLE_CLASSES = 'transition-[translate] duration-(--dur-short) ease-(--ease-out) motion-reduce:transition-none';
 const ACTION_CLASSES =
   'flex flex-col items-center justify-center gap-(--space-1) box-border w-[84px] h-full border-0 px-(--space-1) cursor-pointer select-none type-badge focus-visible:outline-offset-[-5px] focus-visible:outline-current';
@@ -40,6 +42,16 @@ const CLICK_DELAY = 300;
   template: `
     <div [class]="frontClasses()" [style.translate]="shift() + 'px 0'">
       <ng-content />
+      <button
+        aria-hidden="true"
+        tabindex="-1"
+        type="button"
+        [class]="moreClasses"
+        (click)="open.set(true)"
+        (mousedown)="$event.preventDefault()"
+      >
+        <ui-icon name="more" [size]="20" />
+      </button>
     </div>
     <div #strip class="absolute inset-y-0 right-0 flex" (focusin)="onFocusIn($event)" (focusout)="onFocusOut($event)">
       @for (action of actions(); track action.id) {
@@ -75,6 +87,7 @@ export class UiSwipeRow {
   private drag: Drag | null = null;
   private releasedAt = -Infinity;
 
+  protected readonly moreClasses = MORE_CLASSES;
   protected readonly shift = computed(() => this.offset() ?? (this.open() ? -this.full() : 0));
   protected readonly frontClasses = computed(() =>
     this.offset() === null ? `${FRONT_CLASSES} ${SETTLE_CLASSES}` : FRONT_CLASSES,
