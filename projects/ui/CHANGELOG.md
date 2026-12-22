@@ -7,7 +7,7 @@
 - `UiSheet` keeps Tab inside the panel and gives focus back to its opener.
 - `--page-top` and the new `--safe-bottom` follow the iPhone safe areas, in sheets and action bars too.
 - `UiIcon` gains `more`, `share`, `plus-square` and `cloud-off`.
-- `UiSheet` is at most one `--column` wide (plus its gutters), centred and never taller than its container, and its close button stays in view while it scrolls.
+- `UiSheet` is at most one `--column` wide (plus its gutters), centred and never taller than its container, and only its body scrolls, so that nothing covers a row or the focus: the title and the close button stay above it and the actions below.
 - A floating `UiToast` is at most one `--column` wide and centred.
 - `UiTag` takes `wrap`, to let a long text wrap inside its parent.
 - `--column` (448px) is the width of the reading column on large screens.
