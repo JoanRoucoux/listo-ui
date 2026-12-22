@@ -35,8 +35,8 @@ const meta: Meta<SheetArgs> = {
 
 #### Accessibility
 
-* The panel is a modal dialog named by its title. It takes focus when it opens, Escape and a click on the scrim close it, and so does the close button.
-* \`open\` is a model: bind it with \`[(open)]\`, and listen to \`closed\` to react to a close. Closing does not return focus: the consumer moves it back to what opened the sheet.
+* The panel is a modal dialog named by its title. It takes focus when it opens and Tab stays inside it. Escape and a click on the scrim close it, and so does the close button.
+* \`open\` is a model: bind it with \`[(open)]\`, and listen to \`closed\` to react to a close. Closing gives focus back to what had it when the sheet opened, unless \`closed\` moved it elsewhere.
 * With \`closeHref\` the close control is a link, and a scrim click or Escape navigates to it instead of closing, after emitting \`closed\`: use it when the sheet is a route. In an app with a router, prefer listening to \`(closed)\` and routing over \`closeHref\`, which does a full page load.
 * With \`[dismissible]="false"\` there is no close control and Escape and the scrim do nothing: the sheet closes only from its own actions.
 * A disabled action is a projected \`<button ui-button uiSheetActions disabled>\`.
@@ -120,6 +120,22 @@ export const AsRoute: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByRole('link', { name: 'Fermer' })).toHaveAttribute('href', '#liste');
+  },
+};
+
+export const KeepsFocusInside: Story = {
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dialog = canvas.getByRole('dialog');
+
+    await userEvent.tab({ shift: true });
+    await expect(canvas.getByRole('button', { name: 'Garder sur la liste' })).toHaveFocus();
+
+    for (let stop = 0; stop < 4; stop++) {
+      await userEvent.tab();
+      await expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    }
   },
 };
 

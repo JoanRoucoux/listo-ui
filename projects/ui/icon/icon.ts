@@ -68,6 +68,13 @@ export const ICONS = {
     path('M6.5 18.5H20V22H6.5a1.75 1.75 0 0 1 0-3.5Z'),
   ),
   calendar: stroked(2.2, rect(3, 4.5, 18, 17, 2.5), path('M3 9.5h18M8 2.5v4M16 2.5v4')),
+  share: stroked(2.4, path('M12 15V3.5M8 7.5l4-4 4 4'), path('M8 11H5.5v9.5h13V11H16')),
+  'plus-square': stroked(2.4, rect(3.5, 3.5, 17, 17, 4), path('M12 8v8M8 12h8')),
+  'cloud-off': stroked(
+    2.4,
+    path('M8.6 6.4A6 6 0 0 1 17.6 10a4.4 4.4 0 0 1 2.7 6.9M16.5 18.5H7a4.5 4.5 0 0 1-1.2-8.8'),
+    path('m3.5 3.5 17 17'),
+  ),
   grip: filled(
     circle(9, 5, 2),
     circle(15, 5, 2),

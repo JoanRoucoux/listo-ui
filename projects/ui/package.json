@@ -24,6 +24,7 @@
     "./card": "./card/index.ts",
     "./check": "./check/index.ts",
     "./chip": "./chip/index.ts",
+    "./code": "./code/index.ts",
     "./control": "./control/index.ts",
     "./counter": "./counter/index.ts",
     "./course-banner": "./course-banner/index.ts",
@@ -42,6 +43,7 @@
     "./stepper": "./stepper/index.ts",
     "./sticker": "./sticker/index.ts",
     "./sticker-badge": "./sticker-badge/index.ts",
+    "./swipe-row": "./swipe-row/index.ts",
     "./tab-bar": "./tab-bar/index.ts",
     "./tag": "./tag/index.ts",
     "./toast": "./toast/index.ts"

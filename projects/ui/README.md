@@ -22,6 +22,8 @@ Import the tokens and the theme once, in the application's global stylesheet, af
 @source '../node_modules/@joanroucoux/listo-ui';
 ```
 
+Screens start at `--page-top` and bars and sheets end with `--safe-bottom`: both follow the iPhone safe areas once the viewport meta has `viewport-fit=cover`.
+
 The theme also sets the base `html` rule (body font, ink color, paper background, no tap highlight).
 
 Load the fonts from the application's own build (a TypeScript import, or a `styles` entry in `angular.json`), never through Tailwind's `@import`, which would not resolve the font files:

@@ -9,7 +9,7 @@ export type ToastWhoTone = (typeof TOAST_WHO_TONES)[number];
 
 const BASE_CLASSES =
   'drop flex items-center gap-(--space-3) box-border min-h-(--row) py-(--space-2) pr-(--space-2) pl-(--space-3) rounded-(--radius-tile) bg-(--card) text-(--ink) shadow-[var(--lift),var(--float)]';
-const FLOATING_CLASSES = 'absolute top-[50px] inset-x-(--space-3) z-(--z-toast)';
+const FLOATING_CLASSES = 'absolute top-[max(50px,env(safe-area-inset-top))] inset-x-(--space-3) z-(--z-toast)';
 const CLOAKED_CLASSES = 'sr-only';
 
 @Component({
@@ -35,6 +35,15 @@ const CLOAKED_CLASSES = 'sr-only';
           </span>
         }
       </span>
+      @if (actionLabel()) {
+        <button
+          class="type-button-s inline-flex h-(--control) shrink-0 cursor-pointer items-center rounded-(--radius-pill) bg-transparent px-(--space-3) text-(--ink) shadow-(--outline) select-none active:bg-(--paper-2)"
+          type="button"
+          (click)="action.emit()"
+        >
+          {{ actionLabel() }}
+        </button>
+      }
       @if (closable()) {
         <button
           class="inline-grid size-(--control) shrink-0 cursor-pointer place-items-center rounded-(--radius-round) bg-transparent text-(--ink)"
@@ -61,9 +70,11 @@ export class UiToast {
   readonly aisle = input<Aisle>();
   readonly aisleName = input<string>();
   readonly floating = input(false);
+  readonly actionLabel = input<string>();
   readonly closable = input(false);
   readonly closeLabel = input('Fermer');
 
+  readonly action = output<void>();
   readonly closed = output<void>();
 
   protected readonly ready = signal(false);
