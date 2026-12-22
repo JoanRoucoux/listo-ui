@@ -305,7 +305,12 @@ const withRows = (viewport: keyof typeof FRAMES, title: string | undefined): Sto
 
       await expect(covered).toEqual([]);
       await expect(clip.top).toBeGreaterThanOrEqual(title ? close.getBoundingClientRect().bottom : 0);
-      await expect(clip.bottom).toBeLessThanOrEqual(actions.getBoundingClientRect().top);
+      await expect(terminer.getBoundingClientRect().top - clip.bottom).toBeGreaterThanOrEqual(12);
+      if (title) {
+        const heading = canvas.getByRole('heading', { name: title });
+        const { left, bottom } = heading.getBoundingClientRect();
+        await expect(document.elementFromPoint(left + 8, bottom - 2)).toBe(heading);
+      }
       await expect(clip.right - Number.parseFloat(getComputedStyle(body).paddingRight)).toBeLessThanOrEqual(
         title ? clip.right : close.getBoundingClientRect().left,
       );
@@ -356,7 +361,12 @@ export const Tiny: Story = {
     await expect(window.innerHeight).toBe(260);
     await settled(dialog);
     await expect(hits(close)).toBe(true);
-    await expect(hits(canvas.getByRole('button', { name: 'Terminer' }))).toBe(true);
-    await expect(hits(canvas.getByRole('button', { name: 'Garder sur la liste' }))).toBe(true);
+    await expect(hits(canvas.getByText(/^Article 1 /))).toBe(true);
+
+    for (const name of ['Terminer', 'Garder sur la liste']) {
+      const action = canvas.getByRole('button', { name });
+      action.scrollIntoView();
+      await expect(hits(action)).toBe(true);
+    }
   },
 };

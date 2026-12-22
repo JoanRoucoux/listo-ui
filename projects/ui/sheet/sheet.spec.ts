@@ -209,7 +209,7 @@ describe('UiSheet', () => {
 
     const footer = container.querySelector('[data-sheet-actions]') as HTMLElement;
 
-    expect(footer).toHaveClass('shrink-0', 'flex-col', 'pb-(--safe-bottom)');
+    expect(footer).toHaveClass('shrink-0', 'flex-col', 'pt-(--space-3)', 'pb-(--safe-bottom)');
     expect(footer).toContainElement(screen.getByRole('button', { name: 'Terminer' }));
     expect(footer).toContainElement(screen.getByRole('button', { name: 'Garder' }));
   });
