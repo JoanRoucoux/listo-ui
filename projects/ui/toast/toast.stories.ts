@@ -12,8 +12,10 @@ type ToastArgs = {
   aisle: Aisle | undefined;
   aisleName: string | undefined;
   floating: boolean;
+  actionLabel: string | undefined;
   closable: boolean;
   closeLabel: string;
+  action: () => void;
   closed: () => void;
 };
 
@@ -27,6 +29,7 @@ const meta: Meta<ToastArgs> = {
 #### When to use
 
 * A household member took or added an item while you are on the list.
+* Undoing what the person just did: set \`actionLabel\` to "Annuler" and listen to \`action\`.
 * A passing message with an optional aisle: the aisle name comes from the aisle list and always shows next to its colour.
 
 #### When not to use
@@ -47,7 +50,7 @@ const meta: Meta<ToastArgs> = {
   ],
   render: (args) => ({
     props: args,
-    template: `<ui-toast [who]="who" [whoTone]="whoTone" [title]="title" [detail]="detail" [aisle]="aisle" [aisleName]="aisleName" [floating]="floating" [closable]="closable" [closeLabel]="closeLabel" (closed)="closed()" />`,
+    template: `<ui-toast [who]="who" [whoTone]="whoTone" [title]="title" [detail]="detail" [aisle]="aisle" [aisleName]="aisleName" [floating]="floating" [actionLabel]="actionLabel" [closable]="closable" [closeLabel]="closeLabel" (action)="action()" (closed)="closed()" />`,
   }),
   args: {
     who: 'Sam',
@@ -57,8 +60,10 @@ const meta: Meta<ToastArgs> = {
     aisle: 'r-frais',
     aisleName: undefined,
     floating: false,
+    actionLabel: undefined,
     closable: true,
     closeLabel: 'Fermer',
+    action: fn(),
     closed: fn(),
   },
   argTypes: {
@@ -73,8 +78,10 @@ const meta: Meta<ToastArgs> = {
     },
     aisleName: { control: 'text', description: 'Overrides the aisle name.' },
     floating: { control: 'boolean', description: 'Absolute at the top of the nearest positioned parent.' },
+    actionLabel: { control: 'text', description: 'Shows a 44px outlined button before the close button.' },
     closable: { control: 'boolean', description: 'Shows the close button.' },
     closeLabel: { control: 'text', description: 'Accessible name of the close button.' },
+    action: { action: 'action', table: { disable: true } },
     closed: { action: 'closed', table: { disable: true } },
   },
 };
@@ -100,6 +107,24 @@ export const Plain: Story = {
 
 export const Floating: Story = {
   args: { floating: true },
+};
+
+export const WithAction: Story = {
+  args: {
+    who: undefined,
+    aisle: undefined,
+    detail: undefined,
+    title: 'Vous avez retiré Beurre doux',
+    actionLabel: 'Annuler',
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(await canvas.findByRole('button', { name: 'Annuler' }));
+
+    await expect(args.action).toHaveBeenCalledTimes(1);
+    await expect(args.closed).not.toHaveBeenCalled();
+  },
 };
 
 export const EmitsClosed: Story = {

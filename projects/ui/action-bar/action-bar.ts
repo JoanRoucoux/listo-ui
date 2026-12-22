@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 
 const BASE_CLASSES =
-  'glass shadow-(--glass-top) flex items-center gap-(--space-2) box-border w-full px-(--space-5) pt-(--space-3) pb-[30px]';
+  'glass shadow-(--glass-top) flex items-center gap-(--space-2) box-border w-full px-(--space-5) pt-(--space-3) pb-(--safe-bottom)';
 const FLOATING_CLASSES = 'absolute inset-x-0 bottom-0 z-(--z-bar)';
 
 @Component({

@@ -9,7 +9,7 @@ describe('UiActionBar', () => {
       { imports: [UiActionBar] },
     );
 
-    expect(screen.getByTestId('bar')).toHaveClass('glass', 'flex', 'w-full', 'pb-[30px]');
+    expect(screen.getByTestId('bar')).toHaveClass('glass', 'flex', 'w-full', 'pb-(--safe-bottom)');
     expect(screen.getByRole('button', { name: 'Précédent' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Suivante' })).toBeInTheDocument();
   });

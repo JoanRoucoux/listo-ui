@@ -152,7 +152,7 @@ describe('UiSheet', () => {
   it('has a plain bottom padding and no footer without actions', async () => {
     const { container } = await render('<ui-sheet title="Terminer" />', { imports });
 
-    expect(screen.getByRole('dialog')).toHaveClass('pb-[34px]');
+    expect(screen.getByRole('dialog')).toHaveClass('pb-(--safe-bottom)');
     expect(container.querySelector('.sticky')).toBeNull();
   });
 
@@ -185,7 +185,72 @@ describe('UiSheet', () => {
       { imports },
     );
 
-    expect(container.querySelector('.sticky')).toHaveClass('-mx-(--space-5)', 'px-(--space-5)', 'pb-[34px]');
+    expect(container.querySelector('.sticky')).toHaveClass('-mx-(--space-5)', 'px-(--space-5)', 'pb-(--safe-bottom)');
+  });
+
+  it('gives focus back to the opener when it closes', async () => {
+    await render(
+      '<button type="button" (click)="sheet.open.set(true)">Ouvrir</button><ui-sheet #sheet title="Terminer" [open]="false" />',
+      { imports },
+    );
+    const opener = screen.getByRole('button', { name: 'Ouvrir' });
+
+    await userEvent.click(opener);
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+
+    expect(opener).toHaveFocus();
+  });
+
+  it('leaves the focus where the consumer moved it on close', async () => {
+    await render(
+      '<button type="button" (click)="sheet.open.set(true)">Ouvrir</button><input aria-label="Nom" #name /><ui-sheet #sheet title="Terminer" [open]="false" (closed)="name.focus()" />',
+      { imports },
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ouvrir' }));
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.getByRole('textbox', { name: 'Nom' })).toHaveFocus();
+  });
+
+  describe('focus trap', () => {
+    beforeEach(() => {
+      vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('wraps Tab and Shift+Tab inside the panel', async () => {
+      await render(
+        '<button type="button">Dehors</button><ui-sheet title="Terminer"><button type="button">Milieu</button><button ui-button uiSheetActions>Garder</button></ui-sheet>',
+        { imports },
+      );
+      const close = screen.getByRole('button', { name: 'Fermer' });
+      const last = screen.getByRole('button', { name: 'Garder' });
+
+      await userEvent.tab({ shift: true });
+      expect(last).toHaveFocus();
+      await userEvent.tab();
+      expect(close).toHaveFocus();
+      await userEvent.tab();
+      expect(screen.getByRole('button', { name: 'Milieu' })).toHaveFocus();
+      await userEvent.tab({ shift: true });
+      await userEvent.tab({ shift: true });
+      expect(last).toHaveFocus();
+    });
+
+    it('keeps the focus on the panel when nothing inside takes it', async () => {
+      await render('<button type="button">Dehors</button><ui-sheet title="Terminer" [dismissible]="false" />', {
+        imports,
+      });
+
+      await userEvent.tab();
+
+      expect(screen.getByRole('dialog')).toHaveFocus();
+    });
   });
 
   describe('when not dismissible', () => {

@@ -97,6 +97,18 @@ describe('UiToast', () => {
     expect(floating).toHaveClass('absolute', 'z-(--z-toast)');
   });
 
+  it('emits action from its action button', async () => {
+    const action = vi.fn();
+    await render('<ui-toast title="Vous avez retiré Beurre doux" actionLabel="Annuler" (action)="action()" />', {
+      imports: [UiToast],
+      componentProperties: { action },
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+
+    expect(action).toHaveBeenCalledTimes(1);
+  });
+
   it('has no close button unless closable', async () => {
     await render('<ui-toast title="Fait" />', { imports: [UiToast] });
 

@@ -21,9 +21,12 @@ const PANEL_CLASSES =
 const CLOSE_CLASSES =
   'absolute top-(--space-2) right-(--space-3) inline-grid place-items-center size-(--control) rounded-(--radius-round) bg-transparent text-(--ink) no-underline shadow-(--outline) cursor-pointer';
 const FOOTER_CLASSES =
-  'sticky bottom-0 flex flex-col gap-(--space-3) -mx-(--space-5) px-(--space-5) bg-(--card) pt-(--space-3) pb-[34px]';
-const PANEL_PLAIN_CLASSES = 'pb-[34px]';
+  'sticky bottom-0 flex flex-col gap-(--space-3) -mx-(--space-5) px-(--space-5) bg-(--card) pt-(--space-3) pb-(--safe-bottom)';
+const PANEL_PLAIN_CLASSES = 'pb-(--safe-bottom)';
 const PANEL_ACTIONS_CLASSES = 'pb-0';
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 let nextTitleId = 0;
 
@@ -44,6 +47,8 @@ export class UiSheetActions {}
         [attr.aria-labelledby]="title() ? titleId : null"
         [class]="panelClasses()"
         [style.max-height.px]="maxHeight()"
+        (keydown.shift.tab)="trap($event, true)"
+        (keydown.tab)="trap($event, false)"
       >
         <span aria-hidden="true" class="mx-auto block h-[5px] w-[44px] rounded-(--radius-pill) bg-(--rule)"></span>
         @if (dismissible()) {
@@ -99,7 +104,45 @@ export class UiSheet {
   );
 
   constructor() {
-    effect(() => this.panel()?.nativeElement.focus());
+    effect((onCleanup) => {
+      const panel = this.panel()?.nativeElement;
+
+      if (!panel) {
+        return;
+      }
+
+      const page = panel.ownerDocument;
+      const opener = page.activeElement as HTMLElement | null;
+
+      panel.focus();
+      onCleanup(() => {
+        const active = page.activeElement;
+        const lost = !active || active === page.body || panel.contains(active);
+
+        if (lost && opener?.isConnected) {
+          opener.focus();
+        }
+      });
+    });
+  }
+
+  protected trap(event: Event, backwards: boolean): void {
+    const panel = event.currentTarget as HTMLElement;
+    const stops = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+      (stop) => stop.getClientRects().length > 0,
+    );
+    const edge = backwards ? stops[0] : stops.at(-1);
+    const active = panel.ownerDocument.activeElement;
+
+    if (!edge) {
+      event.preventDefault();
+      return;
+    }
+
+    if (active === edge || (backwards && active === panel)) {
+      event.preventDefault();
+      (backwards ? stops.at(-1) : stops[0])?.focus();
+    }
   }
 
   protected close(): void {
