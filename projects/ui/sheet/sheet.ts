@@ -24,7 +24,7 @@ const HEADER_CLASSES = 'relative shrink-0 px-(--space-5) pt-[10px]';
 const CLOSE_CLASSES =
   'absolute top-(--space-2) right-(--space-3) z-(--z-raised) inline-grid place-items-center size-(--control) rounded-(--radius-round) bg-transparent text-(--ink) no-underline shadow-(--outline) cursor-pointer';
 const BODY_CLASSES =
-  'relative no-scrollbar min-h-0 overflow-y-auto overscroll-contain px-(--space-5) scroll-py-(--space-3) focus-visible:-outline-offset-3 [@media(max-height:300px)]:shrink-0';
+  'relative no-scrollbar min-h-0 overflow-y-auto overscroll-contain px-(--space-5) scroll-py-(--space-3) focus-visible:-outline-offset-3 [@media(max-height:300px)]:shrink-0 [@media(max-height:300px)]:overscroll-auto';
 const BODY_PLAIN_CLASSES = 'pb-(--safe-bottom)';
 const BODY_ACTIONS_CLASSES = 'pb-[6px]';
 const BODY_BESIDE_CLOSE_CLASSES = 'pr-(--row)';

@@ -362,6 +362,7 @@ export const Tiny: Story = {
     await settled(dialog);
     await expect(hits(close)).toBe(true);
     await expect(hits(canvas.getByText(/^Article 1 /))).toBe(true);
+    await expect(getComputedStyle(scrollerOf(canvas.getByText(/^Article 1 /))).overscrollBehaviorY).toBe('auto');
 
     for (const name of ['Terminer', 'Garder sur la liste']) {
       const action = canvas.getByRole('button', { name });
