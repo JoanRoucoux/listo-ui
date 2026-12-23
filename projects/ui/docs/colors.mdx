@@ -13,7 +13,7 @@ Components never hardcode colors: they consume the tokens through Tailwind arbit
 Rules of use:
 
 - `muted` is for text on `paper` and `card` only, never on a fill.
-- `accent` (pink) means act. `mark` (lime) means taken or done. Nothing else carries colour except the aisles.
+- `accent` (pink) means act. `mark` (lime) means taken or done. `danger` (red) signs out or deletes for good. Nothing else carries colour except the aisles, whose fills may also head the titled sections of a settings screen.
 - An aisle fill always comes with `r-ink` text and the aisle's full name, in both schemes.
 - Every text pair passes 4.5:1 and the focus ring passes 3:1, in both schemes: `src/tokens.spec.ts` guards it.
 
@@ -46,6 +46,8 @@ export const tokens = [
   ['glass-edge', 'Rim and top highlight of glass chrome and of sheet tops.'],
   ['scrim', 'Veil behind an open sheet.'],
   ['error', 'Error text and the 2.5px error outline (Connexion failure). On paper and card.'],
+  ['danger', 'Red: sign out, delete for good. Fill of the danger button. Same in both themes.'],
+  ['danger-ink', 'Text and icons on danger.'],
   ['r-ink', 'Text, discs and badges on every aisle fill, in both themes.'],
 ];
 

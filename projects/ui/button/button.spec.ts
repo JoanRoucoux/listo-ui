@@ -26,6 +26,7 @@ describe('UiButton', () => {
     ['secondary', 'shadow-(--outline)'],
     ['ink', 'bg-(--ink)'],
     ['mark', 'bg-(--mark)'],
+    ['danger', 'bg-(--danger)'],
     ['text', 'bg-transparent'],
   ])('applies the %s variant classes', async (variant, expectedClass) => {
     await render('<button ui-button [variant]="variant">Ajouter</button>', {

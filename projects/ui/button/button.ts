@@ -2,7 +2,7 @@ import { Component, ElementRef, computed, inject, input } from '@angular/core';
 
 import { type IconName, UiIcon } from '@joanroucoux/listo-ui/icon';
 
-export const BUTTON_VARIANTS = ['primary', 'secondary', 'ink', 'mark', 'text'] as const;
+export const BUTTON_VARIANTS = ['primary', 'secondary', 'ink', 'mark', 'danger', 'text'] as const;
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 
 export const BUTTON_SIZES = ['l', 'm'] as const;
@@ -16,6 +16,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary: 'bg-transparent text-(--ink) shadow-(--outline) active:bg-(--paper-2)',
   ink: 'press bg-(--ink) text-(--paper) shadow-(--lift-l)',
   mark: 'press bg-(--mark) text-(--mark-ink) shadow-(--lift)',
+  danger: 'press bg-(--danger) text-(--danger-ink) shadow-(--lift)',
   text: 'bg-transparent text-(--ink)',
 };
 
