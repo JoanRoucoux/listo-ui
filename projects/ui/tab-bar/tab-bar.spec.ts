@@ -17,10 +17,16 @@ describe('UiTabBar', () => {
       componentProperties: { floating: false, label: 'Navigation principale' },
     });
 
-    expect(screen.getByRole('navigation', { name: 'Navigation principale' })).toHaveClass(
+    const nav = screen.getByRole('navigation', { name: 'Navigation principale' });
+
+    expect(nav).toHaveClass('grid', 'grid-cols-3', 'h-(--tabbar)', 'pointer-events-none');
+    expect(nav).not.toHaveClass('glass');
+    expect(nav.querySelector('[data-tab-bar-full]')).toHaveClass(
       'glass',
-      'grid-cols-3',
-      'h-(--tabbar)',
+      'shadow-(--glass-rim)',
+      'col-span-full',
+      'grid-cols-subgrid',
+      'rounded-(--radius-pill)',
     );
   });
 
@@ -43,6 +49,8 @@ describe('UiTabBar', () => {
 
     expect(screen.getByRole('navigation', { name: 'A' })).not.toHaveClass('absolute');
     expect(screen.getByRole('navigation', { name: 'B' })).toHaveClass('absolute', 'z-(--z-bar)');
+    expect(screen.getByRole('navigation', { name: 'B' })).not.toHaveClass('relative');
+    expect(screen.getByRole('navigation', { name: 'A' })).toHaveClass('relative');
   });
 });
 
