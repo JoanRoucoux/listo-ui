@@ -12,3 +12,4 @@
 - `UiTag` takes `wrap`, to let a long text wrap inside its parent.
 - `UiButton` gains the `danger` variant (red fill, tokens `--danger` and `--danger-ink`), to sign out or to delete for good.
 - `--column` (448px) is the width of the reading column on large screens.
+- `UiTabBar` takes `scroller`: below 64rem it shrinks into a round button of the current tab while that element scrolls down. The glass now sits on an inner element of the `nav`, and the tabs follow the columns of the `nav` through a subgrid.
