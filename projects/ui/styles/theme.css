@@ -126,7 +126,7 @@
 }
 
 @utility slap {
-  animation: listo-slap var(--dur-short) var(--ease-out);
+  animation: listo-slap var(--dur-short) var(--ease-out) var(--slap-delay, 0ms) backwards;
 }
 
 @utility drop {
@@ -135,6 +135,14 @@
 
 @utility rise {
   animation: listo-rise var(--dur-short) var(--ease-out);
+}
+
+@utility sheet-in {
+  animation: listo-sheet-in var(--dur-long) var(--ease-drawer);
+}
+
+@utility fade-in {
+  animation: listo-fade-in var(--dur-short) var(--ease-out);
 }
 
 @utility glass {
@@ -153,14 +161,14 @@
 @keyframes listo-slap {
   from {
     scale: 1.35;
-    opacity: 0.4;
+    opacity: 0;
   }
 }
 
 @keyframes listo-drop {
   from {
     translate: 0 -24px;
-    opacity: 0.5;
+    opacity: 0;
   }
 }
 
@@ -171,15 +179,35 @@
   }
 }
 
+@keyframes listo-sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes listo-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .press {
     transition: none;
   }
   .slap,
   .drop,
-  .rise {
+  .rise,
+  .sheet-in,
+  .fade-in {
     animation: none;
   }
+}
+
+[data-leaving],
+[data-leaving] * {
+  animation: none !important;
+  transition: none !important;
 }
 
 @layer base {

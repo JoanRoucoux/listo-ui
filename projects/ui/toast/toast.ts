@@ -1,8 +1,20 @@
-import { Component, afterNextRender, computed, input, output, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 
 import { AISLES, type Aisle } from '@joanroucoux/listo-ui/aisle-tag';
 import { UiAvatar } from '@joanroucoux/listo-ui/avatar';
 import { UiIcon } from '@joanroucoux/listo-ui/icon';
+import { playMotion, sendOff } from '@joanroucoux/listo-ui/motion';
 
 export const TOAST_WHO_TONES = ['self', 'other'] as const;
 export type ToastWhoTone = (typeof TOAST_WHO_TONES)[number];
@@ -11,6 +23,7 @@ const BASE_CLASSES =
   'drop flex items-center gap-(--space-3) box-border min-h-(--row) py-(--space-2) pr-(--space-2) pl-(--space-3) rounded-(--radius-tile) bg-(--card) text-(--ink) shadow-[var(--lift),var(--float)]';
 const FLOATING_CLASSES =
   'absolute top-[max(50px,env(safe-area-inset-top))] inset-x-(--space-3) mx-auto max-w-(--column) z-(--z-toast)';
+const LEAVE = { duration: '--dur-short', easing: '--ease-out' } as const;
 const CLOAKED_CLASSES = 'sr-only';
 
 @Component({
@@ -99,6 +112,31 @@ export class UiToast {
   });
 
   constructor() {
+    const toast = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    let container: Element | null = null;
+
     afterNextRender(() => this.ready.set(true));
+    afterRenderEffect(() => {
+      container = this.ready() && this.floating() ? toast.offsetParent : null;
+    });
+    inject(DestroyRef).onDestroy(() => {
+      if (container?.isConnected) {
+        const place = container;
+
+        sendOff(
+          toast,
+          () => place.prepend(toast),
+          () =>
+            playMotion(
+              toast,
+              [
+                { translate: '0 0', opacity: 1 },
+                { translate: '0 -24px', opacity: 0 },
+              ],
+              LEAVE,
+            ),
+        );
+      }
+    });
   }
 }
