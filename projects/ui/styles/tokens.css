@@ -72,10 +72,11 @@
   --z-sheet: 30;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-move: cubic-bezier(0.2, 0.1, 0.25, 1);
   --dur-micro: 120ms;
   --dur-short: 220ms;
-  --dur-medium: 280ms;
-  --dur-long: 360ms;
+  --dur-medium: 320ms;
+  --dur-long: 480ms;
   --font-display: 'Bowlby One SC', 'Arial Black', sans-serif;
   --font-body: 'Sofia Sans', system-ui, sans-serif;
 }

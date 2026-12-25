@@ -1,6 +1,6 @@
 export type Motion = {
   readonly duration: '--dur-micro' | '--dur-short' | '--dur-medium' | '--dur-long';
-  readonly easing: '--ease-out' | '--ease-drawer';
+  readonly easing: '--ease-out' | '--ease-drawer' | '--ease-move';
 };
 
 const REDUCED = '(prefers-reduced-motion: reduce)';

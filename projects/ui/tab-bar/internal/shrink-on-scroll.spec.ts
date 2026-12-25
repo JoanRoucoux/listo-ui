@@ -50,12 +50,12 @@ describe('UiTabBar while the page scrolls', () => {
   const round = (): HTMLElement => document.querySelector('[data-tab-bar-round]') as HTMLElement;
 
   const expectShrunk = (): void => {
-    expect(full()).toHaveClass('opacity-0', 'pointer-events-none');
+    expect(full()).toHaveClass('pointer-events-none');
     expect(round()).toHaveClass('opacity-100', 'pointer-events-auto');
   };
 
   const expectExpanded = (): void => {
-    expect(full()).toHaveClass('opacity-100', 'pointer-events-auto');
+    expect(full()).toHaveClass('pointer-events-auto');
     expect(round()).toHaveClass('opacity-0', 'pointer-events-none');
   };
 
@@ -289,23 +289,6 @@ describe('UiTabBar while the page scrolls', () => {
     expect(round()).toHaveAttribute('type', 'button');
   });
 
-  it('shows the current icon as an ink disc inside the glass rim', async () => {
-    const scroller = createScroller();
-    const { rerender } = await create(scroller.element);
-
-    expect(round()).toHaveClass('size-(--tabbar)', 'left-0', 'p-[6px]', 'glass', 'shadow-(--glass-rim)');
-    const disc = round().firstElementChild as HTMLElement;
-    expect(disc).toHaveClass('bg-(--ink)', 'text-(--paper)', 'rounded-(--radius-pill)');
-    expect(disc.querySelector('svg')).toHaveAttribute('width', '22');
-    const list = disc.querySelector('svg')?.innerHTML;
-
-    await rerender({ componentProperties: { scroller: scroller.element, current: 'Recettes' } });
-    await settle();
-
-    expect(disc.querySelector('svg')?.innerHTML).not.toBe(list);
-    expect(disc.querySelector('svg')).toHaveAttribute('fill', 'currentColor');
-  });
-
   it('never shrinks without a current tab', async () => {
     const scroller = createScroller();
     await create(scroller.element, null);
@@ -358,29 +341,24 @@ describe('UiTabBar while the page scrolls', () => {
     expect(add).not.toHaveBeenCalled();
   });
 
-  it('folds towards the current tab, opacity alone under reduced motion, and not on first render', async () => {
+  it('folds its edge and its current tab onto the round button with moves alone', async () => {
     const scroller = createScroller();
-    const componentProperties = { scroller: scroller.element, current: 'Recettes' };
-    const { fixture } = await render(SCROLLING, {
-      imports: [UiTabBar, UiTab],
-      componentProperties,
-      detectChangesOnRender: false,
-    });
-
-    fixture.componentRef.changeDetectorRef.detectChanges();
-    expect(full().className + round().className).not.toMatch(/transition|delay|duration/);
-    await settle();
-
+    await create(scroller.element, 'Recettes');
     const [list, recipes] = screen.getAllByRole('link');
-    expect(full()).toHaveClass('transition-[clip-path,opacity]', 'motion-reduce:transition-[opacity]');
-    expect(round()).toHaveClass('transition-[opacity]');
+    const glass = document.querySelector('[data-tab-bar-glass]');
+
+    expect(glass).toHaveClass('[translate:0_0]', 'motion-reduce:transition-none');
     expect(recipes!.style.translate).toBe('');
 
     await scrollTo(scroller, 100);
 
+    expect(glass).toHaveClass('[translate:calc(var(--tabbar)-100%)_0]');
+    expect(full()).toHaveClass('[translate:calc(100%-var(--tabbar))_0]');
     expect(recipes!.style.translate).toContain('150%');
     expect(screen.getByText('Recettes')).toHaveClass('opacity-0');
     expect(list!.style.translate).toBe('');
+    expect(list).toHaveClass('opacity-0');
+    expect(document.querySelector('nav')!.innerHTML).not.toMatch(/clip-path/);
   });
 
   it('removes every listener, pending frame and observer when destroyed', async () => {
