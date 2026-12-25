@@ -41,6 +41,7 @@
     "./recipe-pill": "./recipe-pill/index.ts",
     "./segmented": "./segmented/index.ts",
     "./sheet": "./sheet/index.ts",
+    "./sort-handle": "./sort-handle/index.ts",
     "./stepper": "./stepper/index.ts",
     "./sticker": "./sticker/index.ts",
     "./sticker-badge": "./sticker-badge/index.ts",
