@@ -30,7 +30,7 @@ export const config: SheriffConfig = {
     'component:toast': ['component:icon', 'component:avatar', 'component:aisle-tag', 'component:motion'],
     'component:item-row': ['component:check', 'component:avatar', 'component:aisle-tag'],
     'component:list-row': ['component:icon', 'component:avatar'],
-    'component:swipe-row': ['component:icon', 'component:item-row'],
+    'component:swipe-row': ['component:icon', 'component:item-row', 'component:motion'],
     'component:sheet': ['component:icon', 'component:button', 'component:motion'],
     'component:input': ['component:control'],
   },

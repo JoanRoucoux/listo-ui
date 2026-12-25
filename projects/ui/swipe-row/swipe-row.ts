@@ -1,6 +1,19 @@
-import { Component, ElementRef, computed, inject, input, model, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { type IconName, UiIcon } from '@joanroucoux/listo-ui/icon';
+import { playMotion } from '@joanroucoux/listo-ui/motion';
 
 export const SWIPE_ACTION_TONES = ['ink', 'danger'] as const;
 export type SwipeActionTone = (typeof SWIPE_ACTION_TONES)[number];
@@ -19,12 +32,14 @@ type Drag = {
   readonly from: number;
   at: number;
   on: boolean;
+  readonly touch: boolean;
 };
 
 const FRONT_CLASSES = 'relative z-1 bg-(--card) pointer-fine:[--row-end:var(--control)]';
 const MORE_CLASSES =
   'hidden pointer-fine:flex absolute inset-y-0 right-0 w-(--control) items-center justify-center border-0 bg-transparent text-(--ink) cursor-pointer select-none';
-const SETTLE_CLASSES = 'transition-[translate] duration-(--dur-short) ease-(--ease-out) motion-reduce:transition-none';
+const SETTLE_CLASSES =
+  'transition-[translate] duration-(--dur-medium) ease-(--ease-drawer) motion-reduce:transition-none';
 const ACTION_CLASSES =
   'flex flex-col items-center justify-center gap-(--space-1) box-border w-[84px] h-full border-0 px-(--space-1) cursor-pointer select-none type-badge focus-visible:outline-offset-[-5px] focus-visible:outline-current';
 const TONE_CLASSES: Record<SwipeActionTone, string> = {
@@ -35,28 +50,35 @@ const TONE_CLASSES: Record<SwipeActionTone, string> = {
 const START = 8;
 const WIDTH = 84;
 const CLICK_DELAY = 300;
+const HOLD = 500;
+const REST = { translate: '0 0' };
+const PEEK = { translate: '-72px 0' };
 
 @Component({
   selector: 'ui-swipe-row',
   imports: [UiIcon],
   template: `
-    <div [class]="frontClasses()" [style.translate]="shift() + 'px 0'">
+    <div #front [class]="frontClasses()" [style.translate]="shift() + 'px 0'">
       <ng-content />
-      <button
-        aria-hidden="true"
-        tabindex="-1"
-        type="button"
-        [class]="moreClasses"
-        (click)="open.set(true)"
-        (mousedown)="$event.preventDefault()"
-      >
-        <ui-icon name="more" [size]="20" />
-      </button>
+      @if (mouse) {
+        <button
+          aria-hidden="true"
+          tabindex="-1"
+          type="button"
+          [class]="moreClasses"
+          (click)="open.set(true)"
+          (mousedown)="$event.preventDefault()"
+        >
+          <ui-icon name="more" [size]="20" />
+        </button>
+      }
     </div>
     <div #strip class="absolute inset-y-0 right-0 flex" (focusin)="onFocusIn($event)" (focusout)="onFocusOut($event)">
       @for (action of actions(); track action.id) {
         <button type="button" [class]="actionClasses(action)" (click)="run(action.id)">
-          <ui-icon [name]="action.icon" [size]="20" />
+          @if (dressed() || open()) {
+            <ui-icon [name]="action.icon" [size]="20" />
+          }
           <span
             >{{ action.label }} <span class="sr-only">{{ name() }}</span></span
           >
@@ -70,7 +92,7 @@ const CLICK_DELAY = 300;
     '(pointermove)': 'onPointerMove($event)',
     '(pointerup)': 'onPointerEnd($event)',
     '(pointercancel)': 'onPointerEnd($event)',
-    '(document:pointerdown)': 'onDocumentPointerDown($event)',
+    '(contextmenu)': 'onContextMenu($event)',
   },
 })
 export class UiSwipeRow {
@@ -84,10 +106,16 @@ export class UiSwipeRow {
   private readonly strip = viewChild.required<ElementRef<HTMLElement>>('strip');
   private readonly offset = signal<number | null>(null);
   private readonly full = computed(() => this.actions().length * WIDTH);
+  private readonly front = viewChild.required<ElementRef<HTMLElement>>('front');
   private drag: Drag | null = null;
+  private held: number | null = null;
+  private peeking: Animation | undefined;
+  private hold: ReturnType<typeof setTimeout> | undefined;
   private releasedAt = -Infinity;
 
   protected readonly moreClasses = MORE_CLASSES;
+  protected readonly mouse = matchMedia('(any-pointer: fine)').matches;
+  protected readonly dressed = signal(false);
   protected readonly shift = computed(() => this.offset() ?? (this.open() ? -this.full() : 0));
   protected readonly frontClasses = computed(() =>
     this.offset() === null ? `${FRONT_CLASSES} ${SETTLE_CLASSES}` : FRONT_CLASSES,
@@ -95,6 +123,38 @@ export class UiSwipeRow {
 
   constructor() {
     this.element.addEventListener('click', (event) => this.onClickCapture(event), { capture: true });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.hold));
+    effect((onCleanup) => {
+      if (!this.open()) {
+        return;
+      }
+      this.dressed.set(true);
+      const page = this.element.ownerDocument;
+      const closeOutside = (event: Event): void => {
+        if (!this.element.contains(event.target as Node)) {
+          this.open.set(false);
+        }
+      };
+      page.addEventListener('pointerdown', closeOutside);
+      onCleanup(() => page.removeEventListener('pointerdown', closeOutside));
+    });
+  }
+
+  peek(): void {
+    if (this.drag || this.held !== null || this.open()) {
+      return;
+    }
+    this.dressed.set(true);
+    const animation = playMotion(
+      this.front().nativeElement,
+      [REST, { ...PEEK, offset: 0.35 }, { ...PEEK, offset: 0.6 }, REST],
+      { duration: '--dur-peek', easing: '--ease-move' },
+    );
+    this.peeking = animation;
+    animation?.finished.then(
+      () => animation.cancel(),
+      () => undefined,
+    );
   }
 
   protected actionClasses(action: SwipeAction): string {
@@ -118,14 +178,18 @@ export class UiSwipeRow {
     }
   }
 
-  protected onDocumentPointerDown(event: PointerEvent): void {
-    if (this.open() && !this.element.contains(event.target as Node)) {
-      this.open.set(false);
+  protected onContextMenu(event: Event): void {
+    if (this.held !== null || (this.drag && this.drag.touch)) {
+      event.preventDefault();
     }
   }
 
   protected onPointerDown(event: PointerEvent): void {
+    this.dressed.set(true);
     this.releasedAt = -Infinity;
+    this.held = null;
+    clearTimeout(this.hold);
+    this.peeking?.cancel();
 
     if (!event.isPrimary || event.button !== 0) {
       return;
@@ -138,7 +202,12 @@ export class UiSwipeRow {
       from: this.open() ? -this.full() : 0,
       at: 0,
       on: false,
+      touch: event.pointerType !== 'mouse',
     };
+
+    if (this.drag.touch && !this.open()) {
+      this.hold = setTimeout(() => this.onHold(event.pointerId), HOLD);
+    }
   }
 
   protected onPointerMove(event: PointerEvent): void {
@@ -150,6 +219,10 @@ export class UiSwipeRow {
 
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
+
+    if (Math.max(Math.abs(dx), Math.abs(dy)) >= START) {
+      clearTimeout(this.hold);
+    }
 
     if (!drag.on) {
       if (Math.abs(dy) > START && Math.abs(dy) >= Math.abs(dx)) {
@@ -172,6 +245,14 @@ export class UiSwipeRow {
   protected onPointerEnd(event: PointerEvent): void {
     const drag = this.drag;
 
+    clearTimeout(this.hold);
+
+    if (this.held === event.pointerId) {
+      this.held = null;
+      this.releasedAt = event.timeStamp;
+      return;
+    }
+
     if (drag?.id !== event.pointerId) {
       return;
     }
@@ -188,6 +269,12 @@ export class UiSwipeRow {
       this.releasedAt = event.timeStamp;
       this.open.set(drag.at < -this.full() * (this.open() ? 0.75 : 0.25));
     }
+  }
+
+  private onHold(pointerId: number): void {
+    this.drag = null;
+    this.held = pointerId;
+    this.open.set(true);
   }
 
   private onClickCapture(event: MouseEvent): void {

@@ -90,6 +90,19 @@ describe('UiStepper', () => {
     expect(screen.getByText('portions')).toBeInTheDocument();
   });
 
+  it('shows that the next step removes', async () => {
+    const paths = (): string => document.querySelector('ui-icon')!.innerHTML;
+    const { rerender } = await render('<ui-stepper label="Bananes" [decrementIcon]="icon" />', {
+      imports: [UiStepper],
+      componentProperties: { icon: 'minus' },
+    });
+    const minus = paths();
+
+    await rerender({ componentProperties: { icon: 'trash' } });
+
+    expect(paths()).not.toBe(minus);
+  });
+
   it('shows no unit by default and an inline layout', async () => {
     await render('<ui-stepper label="Portions" />', { imports: [UiStepper] });
 

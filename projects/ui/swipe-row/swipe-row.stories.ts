@@ -17,7 +17,7 @@ const meta: Meta<SwipeRowArgs> = {
   parameters: {
     docs: {
       description: {
-        component: `A wrapper around a list row that uncovers one or two secondary actions when the row is swiped to the left, so that a tap keeps its single meaning.
+        component: `A wrapper around a list row that uncovers one or two secondary actions when the row is swiped to the left or held, so that a tap keeps its single meaning.
 
 #### When to use
 
@@ -27,15 +27,16 @@ const meta: Meta<SwipeRowArgs> = {
 #### When not to use
 
 * For the main action of a row.
-* As the only sign that an action exists: say it once in a line of text near the list.
+* As the only sign that an action exists: say it in a line of text near the list, and call \`peek()\` on the first row until the person has opened one.
 
 #### Accessibility
 
 * The actions are real buttons, named by their label followed by \`name\`. The keyboard and a screen reader reach them after the row, which opens when one of them takes the keyboard focus.
 * With a mouse or a trackpad, a "more" button at the end of the row uncovers the same actions. It is hidden on touch screens, and from the keyboard and screen readers, which already reach the actions.
+* A finger held half a second uncovers the same actions; lifting it presses nothing.
 * A vertical move stays a scroll. The click that ends a swipe never presses the row, and a tap on an open row only closes it.
 * A tap elsewhere closes the row, so only one is open at a time. \`open\` is a model.
-* Under reduced motion the row moves without a transition.`,
+* Under reduced motion the row moves without a transition, and \`peek()\` does nothing.`,
       },
     },
   },

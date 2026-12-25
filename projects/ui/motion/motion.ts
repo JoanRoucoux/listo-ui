@@ -1,5 +1,5 @@
 export type Motion = {
-  readonly duration: '--dur-micro' | '--dur-short' | '--dur-medium' | '--dur-long';
+  readonly duration: '--dur-micro' | '--dur-short' | '--dur-medium' | '--dur-long' | '--dur-peek';
   readonly easing: '--ease-out' | '--ease-drawer' | '--ease-move';
 };
 

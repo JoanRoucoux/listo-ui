@@ -26,10 +26,11 @@ const setup = async (open = false): Promise<Setup> => {
   const action = vi.fn();
   const checked = vi.fn();
   const view = await render(
-    `<ui-swipe-row data-testid="host" name="Bananes" [actions]="actions" [(open)]="open" (action)="action($event)">
+    `<ui-swipe-row #swiped data-testid="host" name="Bananes" [actions]="actions" [(open)]="open" (action)="action($event)">
       <button ui-item-row name="Bananes" (checkedChange)="checked($event)"></button>
     </ui-swipe-row>
-    <button type="button">Ailleurs</button>`,
+    <button type="button">Ailleurs</button>
+    <button type="button" (click)="swiped.peek()">Montrer</button>`,
     { imports: [UiSwipeRow, UiItemRow], componentProperties: { actions: ACTIONS, action, checked, open } },
   );
   const host = screen.getByTestId('host');
@@ -83,7 +84,7 @@ describe('UiSwipeRow', () => {
     expect(more).toHaveClass('hidden', 'pointer-fine:flex');
     expect(more).toHaveAttribute('tabindex', '-1');
     expect(front).toHaveClass('pointer-fine:[--row-end:var(--control)]');
-    expect(screen.getAllByRole('button').map((button) => button.textContent?.trim())).toHaveLength(4);
+    expect(screen.getAllByRole('button').map((button) => button.textContent?.trim())).toHaveLength(5);
     await userEvent.click(more);
     expect(more).not.toHaveFocus();
   });
@@ -101,6 +102,115 @@ describe('UiSwipeRow', () => {
 
     expect(front).toHaveStyle({ translate: '-168px 0' });
     expect(front).toHaveClass('transition-[translate]');
+  });
+
+  it('opens under a held finger, and lifting it presses nothing', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { row, front, checked, point, settle } = await setup();
+
+    point('pointerDown', 300, 20, { pointerType: 'touch' });
+    vi.advanceTimersByTime(499);
+    settle();
+    expect(front).toHaveStyle({ translate: '0px 0' });
+    vi.advanceTimersByTime(1);
+    settle();
+    expect(front).toHaveStyle({ translate: '-168px 0' });
+    expect(fireEvent.contextMenu(row)).toBe(false);
+    point('pointerMove', 290);
+    point('pointerUp', 290);
+    fireEvent.click(row);
+    settle();
+
+    expect(front).toHaveStyle({ translate: '-168px 0' });
+    expect(checked).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it('forgets the hold once the finger moves or leaves, and with a mouse', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { row, front, point, settle } = await setup();
+    const wait = (): void => {
+      vi.advanceTimersByTime(1000);
+      settle();
+      expect(front).toHaveStyle({ translate: '0px 0' });
+    };
+
+    point('pointerDown', 300, 20, { pointerType: 'touch' });
+    expect(fireEvent.contextMenu(row)).toBe(false);
+    point('pointerMove', 300, 40);
+    wait();
+    point('pointerDown', 300, 20, { pointerType: 'touch' });
+    point('pointerUp', 300);
+    wait();
+    point('pointerDown', 300, 20, { pointerType: 'mouse' });
+    expect(fireEvent.contextMenu(row)).toBe(true);
+    wait();
+    vi.useRealTimers();
+  });
+
+  it('follows a finger that starts to swipe then rests, instead of opening', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { front, point, settle } = await setup();
+
+    point('pointerDown', 300, 20, { pointerType: 'touch' });
+    point('pointerMove', 292);
+    vi.advanceTimersByTime(1000);
+    settle();
+    expect(front).toHaveStyle({ translate: '-8px 0' });
+    point('pointerUp', 292);
+
+    expect(front).toHaveStyle({ translate: '0px 0' });
+    vi.useRealTimers();
+  });
+
+  it('does not peek under a finger or while open', async () => {
+    const { front, point } = await setup();
+    const animate = vi.fn();
+    front.animate = animate as unknown as HTMLElement['animate'];
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+
+    point('pointerDown', 300);
+    screen.getByRole('button', { name: 'Montrer' }).click();
+
+    expect(animate).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it('draws the icons of its actions once the row is touched', async () => {
+    const { point } = await setup();
+    const edit = screen.getByRole('button', { name: 'Modifier Bananes' });
+    expect(edit.querySelector('svg')).toBeNull();
+
+    point('pointerDown', 300);
+
+    expect(edit.querySelector('svg')).toBeInTheDocument();
+  });
+
+  it('has no "more" button without a mouse', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+
+    const { front } = await setup();
+
+    expect(front.querySelector(':scope > button[aria-hidden]')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it('peeks at its actions, then comes back', async () => {
+    const { front, row: button } = await setup();
+    const cancel = vi.fn();
+    const animate = vi.fn(() => ({ finished: Promise.resolve(), cancel }));
+    front.animate = animate as unknown as HTMLElement['animate'];
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+
+    screen.getByRole('button', { name: 'Montrer' }).click();
+
+    expect(animate).toHaveBeenCalledWith(
+      expect.arrayContaining([expect.objectContaining({ translate: '-72px 0' })]),
+      expect.anything(),
+    );
+    await vi.waitFor(() => expect(cancel).toHaveBeenCalled());
+    expect(button).toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 
   it('springs back from a short swipe', async () => {

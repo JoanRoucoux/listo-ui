@@ -1,6 +1,6 @@
 import { Component, computed, input, model } from '@angular/core';
 
-import { UiIcon } from '@joanroucoux/listo-ui/icon';
+import { type IconName, UiIcon } from '@joanroucoux/listo-ui/icon';
 
 const BUTTON_CLASSES =
   'inline-flex items-center justify-center shrink-0 box-border size-(--control) rounded-(--radius-round) bg-transparent text-(--ink) shadow-(--outline) cursor-pointer select-none active:bg-(--paper-2) disabled:opacity-45 disabled:cursor-not-allowed';
@@ -13,7 +13,7 @@ const ROW_CLASSES = {
 };
 
 const VALUE_CLASSES = {
-  inline: `${VALUE_BASE_CLASSES} min-w-[58px]`,
+  inline: `${VALUE_BASE_CLASSES} box-border min-w-[58px] px-(--space-1)`,
   block: `${VALUE_BASE_CLASSES} min-w-[120px]`,
 };
 
@@ -30,7 +30,7 @@ const round = (n: number): number => Math.round(n * 1000) / 1000;
       [disabled]="atMin()"
       (click)="set(lower())"
     >
-      <ui-icon name="minus" [size]="18" />
+      <ui-icon [name]="decrementIcon()" [size]="18" />
     </button>
     <span aria-live="polite" [class]="valueClasses()">
       <span class="type-title-s block tabular-nums">{{ shown() }}</span>
@@ -61,6 +61,7 @@ export class UiStepper {
   readonly max = input<number>();
   readonly step = input(1);
   readonly unit = input<string>();
+  readonly decrementIcon = input<IconName>('minus');
   readonly decrementLabel = input('Moins');
   readonly incrementLabel = input('Plus');
   readonly format = input<(value: number) => string>();
