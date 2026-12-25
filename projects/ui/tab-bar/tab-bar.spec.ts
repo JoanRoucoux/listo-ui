@@ -20,15 +20,10 @@ describe('UiTabBar', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Navigation principale' });
 
-    expect(nav).toHaveClass('grid', 'grid-cols-4', 'h-(--tabbar)', 'pointer-events-none');
+    expect(nav).toHaveClass('h-(--tabbar)', 'pointer-events-none');
     expect(nav).not.toHaveClass('glass');
-    expect(nav.querySelector('[data-tab-bar-full]')).toHaveClass(
-      'glass',
-      'shadow-(--glass-rim)',
-      'col-span-full',
-      'grid-cols-subgrid',
-      'rounded-(--radius-pill)',
-    );
+    expect(nav.querySelector('[data-tab-bar-glass]')).toHaveClass('glass', 'rounded-(--radius-pill)');
+    expect(nav.querySelector('[data-tab-bar-full]')).toHaveClass('grid', 'grid-cols-4');
   });
 
   it('defaults its label', async () => {
@@ -63,10 +58,11 @@ describe('UiTab', () => {
     const idle = screen.getByRole('link', { name: 'Recettes' });
 
     expect(current).toHaveAttribute('aria-current', 'page');
-    expect(current).toHaveClass('bg-(--ink)', 'type-tab');
+    expect(current).toHaveClass('text-(--paper)', 'type-tab');
+    expect(current.querySelector('[data-tab-disc]')).toHaveAttribute('aria-hidden', 'true');
     expect(idle).not.toHaveAttribute('aria-current');
     expect(idle).toHaveClass('text-(--ink)');
-    expect(idle).not.toHaveClass('bg-(--ink)');
+    expect(idle.querySelector('[data-tab-disc]')).toBeNull();
   });
 
   it('draws the filled icon only on the current tab', async () => {

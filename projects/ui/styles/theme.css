@@ -130,7 +130,7 @@
 }
 
 @utility drop {
-  animation: listo-drop var(--dur-short) var(--ease-out);
+  animation: listo-drop var(--dur-medium) var(--ease-drawer);
 }
 
 @utility rise {
@@ -142,7 +142,7 @@
 }
 
 @utility fade-in {
-  animation: listo-fade-in var(--dur-short) var(--ease-out);
+  animation: listo-fade-in var(--dur-medium) var(--ease-drawer);
 }
 
 @utility glass {
