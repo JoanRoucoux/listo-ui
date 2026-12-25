@@ -6,7 +6,7 @@ import { UiTab, UiTabBar } from './tab-bar';
 type TabBarArgs = {
   floating: boolean;
   label: string;
-  current: 'Liste' | 'Recettes' | 'Menu';
+  current: 'Liste' | 'Articles' | 'Recettes' | 'Menu';
 };
 
 const meta: Meta<TabBarArgs> = {
@@ -14,16 +14,16 @@ const meta: Meta<TabBarArgs> = {
   parameters: {
     docs: {
       description: {
-        component: `The glass pill of the three main sections: a navigation landmark holding one \`<a ui-tab>\` per section, the current one drawn as an ink pill.
+        component: `The glass pill of the four main sections: a navigation landmark holding one \`<a ui-tab>\` per section, the current one drawn as an ink pill.
 
 #### When to use
 
-* The bottom navigation of Liste, Recettes and Menu.
+* The bottom navigation of Liste, Articles, Recettes and Menu.
 
 #### When not to use
 
 * For page-level actions: use an action bar.
-* For more than three sections: the bar has three equal columns.
+* For more than four sections: the bar has four equal columns.
 
 #### Accessibility
 
@@ -42,6 +42,7 @@ const meta: Meta<TabBarArgs> = {
       <div class="relative h-32">
         <nav ui-tab-bar [floating]="floating" [label]="label">
           <a ui-tab href="#liste" label="Liste" icon="list" iconCurrent="list-filled" [current]="current === 'Liste'"></a>
+          <a ui-tab href="#articles" label="Articles" icon="tag" iconCurrent="tag-filled" [current]="current === 'Articles'"></a>
           <a ui-tab href="#recettes" label="Recettes" icon="book" iconCurrent="book-filled" [current]="current === 'Recettes'"></a>
           <a ui-tab href="#menu" label="Menu" icon="calendar" [current]="current === 'Menu'"></a>
         </nav>
@@ -62,7 +63,7 @@ const meta: Meta<TabBarArgs> = {
     },
     current: {
       control: 'select',
-      options: ['Liste', 'Recettes', 'Menu'],
+      options: ['Liste', 'Articles', 'Recettes', 'Menu'],
       description: 'Story-only: which tab is current.',
     },
   },
@@ -77,6 +78,10 @@ export const Default: Story = {
 
     await expect(canvas.getByRole('link', { name: 'Liste' })).toHaveAttribute('aria-current', 'page');
   },
+};
+
+export const ArticlesCurrent: Story = {
+  args: { current: 'Articles' },
 };
 
 export const RecipesCurrent: Story = {
@@ -110,6 +115,7 @@ export const Scrolling: Story = {
         </main>
         <nav ui-tab-bar [floating]="floating" [label]="label" [scroller]="page">
           <a ui-tab href="#liste" label="Liste" icon="list" iconCurrent="list-filled" [current]="current === 'Liste'"></a>
+          <a ui-tab href="#articles" label="Articles" icon="tag" iconCurrent="tag-filled" [current]="current === 'Articles'"></a>
           <a ui-tab href="#recettes" label="Recettes" icon="book" iconCurrent="book-filled" [current]="current === 'Recettes'"></a>
           <a ui-tab href="#menu" label="Menu" icon="calendar" [current]="current === 'Menu'"></a>
         </nav>

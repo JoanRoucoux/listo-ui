@@ -5,6 +5,7 @@ import { UiTab, UiTabBar } from './tab-bar';
 const TABS = `
   <nav ui-tab-bar [floating]="floating" [label]="label">
     <a ui-tab href="/liste" label="Liste" icon="list" iconCurrent="list-filled" [current]="true"></a>
+ <a ui-tab href="/articles" label="Articles" icon="tag" iconCurrent="tag-filled"></a>
     <a ui-tab href="/recettes" label="Recettes" icon="book" iconCurrent="book-filled"></a>
     <a ui-tab href="/menu" label="Menu" icon="calendar" iconCurrent="calendar"></a>
   </nav>
@@ -19,7 +20,7 @@ describe('UiTabBar', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Navigation principale' });
 
-    expect(nav).toHaveClass('grid', 'grid-cols-3', 'h-(--tabbar)', 'pointer-events-none');
+    expect(nav).toHaveClass('grid', 'grid-cols-4', 'h-(--tabbar)', 'pointer-events-none');
     expect(nav).not.toHaveClass('glass');
     expect(nav.querySelector('[data-tab-bar-full]')).toHaveClass(
       'glass',

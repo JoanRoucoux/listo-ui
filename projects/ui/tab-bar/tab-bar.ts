@@ -13,7 +13,7 @@ import { type IconName, UiIcon } from '@joanroucoux/listo-ui/icon';
 
 import { injectShrinkOnScroll } from './internal/shrink-on-scroll';
 
-const HOST_CLASSES = 'pointer-events-none grid grid-cols-3 box-border h-(--tabbar) px-[6px]';
+const HOST_CLASSES = 'pointer-events-none grid grid-cols-4 box-border h-(--tabbar) px-[6px]';
 const STATIC_CLASSES = 'relative';
 const FLOATING_CLASSES = 'absolute inset-x-(--space-5) bottom-[26px] z-(--z-bar)';
 
