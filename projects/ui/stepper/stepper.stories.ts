@@ -10,6 +10,7 @@ type StepperArgs = {
   max: number | undefined;
   step: number;
   unit: string | undefined;
+  decrementIcon: 'minus' | 'trash';
   decrementLabel: string;
   incrementLabel: string;
   block: boolean;
@@ -26,6 +27,7 @@ const meta: Meta<StepperArgs> = {
 #### When to use
 
 * A quantity with a unit on a sheet: \`block\`, with \`step\` set by unit (1 for pièces, 50 for g, 0.25 for kg).
+* A thing already on a list, in its row: \`min\` 0 and the \`trash\` icon once the next step removes it.
 * Servings on a recipe: inline, with the portion labels.
 
 #### When not to use
@@ -44,7 +46,7 @@ const meta: Meta<StepperArgs> = {
   decorators: [moduleMetadata({ imports: [UiStepper] })],
   render: (args) => ({
     props: args,
-    template: `<ui-stepper [(value)]="value" [label]="label" [min]="min" [max]="max" [step]="step" [unit]="unit" [decrementLabel]="decrementLabel" [incrementLabel]="incrementLabel" [format]="format" [block]="block" />`,
+    template: `<ui-stepper [(value)]="value" [label]="label" [min]="min" [max]="max" [step]="step" [unit]="unit" [decrementIcon]="decrementIcon" [decrementLabel]="decrementLabel" [incrementLabel]="incrementLabel" [format]="format" [block]="block" />`,
   }),
   args: {
     value: 4,
@@ -53,6 +55,7 @@ const meta: Meta<StepperArgs> = {
     max: undefined,
     step: 1,
     unit: 'portions',
+    decrementIcon: 'minus',
     decrementLabel: 'Une portion de moins',
     incrementLabel: 'Une portion de plus',
     block: false,
@@ -69,6 +72,11 @@ const meta: Meta<StepperArgs> = {
       control: false,
       description:
         'Function from the value to the displayed figure, read inside the live region. Defaults to a comma decimal.',
+    },
+    decrementIcon: {
+      control: 'inline-radio',
+      options: ['minus', 'trash'],
+      description: 'Icon of the minus button: trash when the next step removes the thing.',
     },
     decrementLabel: { control: 'text', description: 'Accessible name of the minus button.' },
     incrementLabel: { control: 'text', description: 'Accessible name of the plus button.' },
@@ -100,6 +108,18 @@ export const Decimals: Story = {
 
 export const Formatted: Story = {
   args: { value: 4, min: 1, unit: undefined, label: 'Portions', format: (value: number) => value + ' pers.' },
+};
+
+export const RemovesNext: Story = {
+  args: {
+    value: 1,
+    min: 0,
+    unit: undefined,
+    label: 'Bananes',
+    decrementIcon: 'trash',
+    decrementLabel: 'Retirer Bananes',
+    incrementLabel: 'Plus',
+  },
 };
 
 export const AtBounds: Story = {
