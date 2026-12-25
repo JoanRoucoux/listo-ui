@@ -50,13 +50,13 @@ describe('UiTabBar while the page scrolls', () => {
   const round = (): HTMLElement => document.querySelector('[data-tab-bar-round]') as HTMLElement;
 
   const expectShrunk = (): void => {
-    expect(full()).toHaveClass('opacity-0', 'scale-90', 'pointer-events-none');
-    expect(round()).toHaveClass('opacity-100', 'scale-100', 'pointer-events-auto');
+    expect(full()).toHaveClass('opacity-0', 'pointer-events-none');
+    expect(round()).toHaveClass('opacity-100', 'pointer-events-auto');
   };
 
   const expectExpanded = (): void => {
-    expect(full()).toHaveClass('opacity-100', 'scale-100', 'pointer-events-auto');
-    expect(round()).toHaveClass('opacity-0', 'scale-80', 'pointer-events-none');
+    expect(full()).toHaveClass('opacity-100', 'pointer-events-auto');
+    expect(round()).toHaveClass('opacity-0', 'pointer-events-none');
   };
 
   const SCROLLING = `
@@ -358,29 +358,29 @@ describe('UiTabBar while the page scrolls', () => {
     expect(add).not.toHaveBeenCalled();
   });
 
-  it('animates opacity and scale only, opacity alone under reduced motion, and not on first render', async () => {
+  it('folds towards the current tab, opacity alone under reduced motion, and not on first render', async () => {
+    const scroller = createScroller();
+    const componentProperties = { scroller: scroller.element, current: 'Recettes' };
     const { fixture } = await render(SCROLLING, {
       imports: [UiTabBar, UiTab],
-      componentProperties: { scroller: undefined, current: 'Liste' },
+      componentProperties,
       detectChangesOnRender: false,
     });
 
     fixture.componentRef.changeDetectorRef.detectChanges();
-    expect(full().className).not.toContain('transition');
-    expect(round().className).not.toContain('transition');
-
+    expect(full().className + round().className).not.toMatch(/transition|delay|duration/);
     await settle();
 
-    for (const element of [full(), round()]) {
-      expect(element).toHaveClass(
-        'transition-[opacity,scale]',
-        'duration-(--dur-short)',
-        'ease-(--ease-out)',
-        'motion-reduce:transition-[opacity]',
-        'forced-colors:border',
-      );
-    }
-    expect(round()).toHaveClass('motion-reduce:scale-100');
+    const [list, recipes] = screen.getAllByRole('link');
+    expect(full()).toHaveClass('transition-[clip-path,opacity]', 'motion-reduce:transition-[opacity]');
+    expect(round()).toHaveClass('transition-[opacity]');
+    expect(recipes!.style.translate).toBe('');
+
+    await scrollTo(scroller, 100);
+
+    expect(recipes!.style.translate).toContain('150%');
+    expect(screen.getByText('Recettes')).toHaveClass('opacity-0');
+    expect(list!.style.translate).toBe('');
   });
 
   it('removes every listener, pending frame and observer when destroyed', async () => {

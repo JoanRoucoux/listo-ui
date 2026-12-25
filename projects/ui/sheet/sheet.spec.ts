@@ -13,7 +13,7 @@ describe('UiSheet', () => {
     const dialog = screen.getByRole('dialog', { name: 'Terminer les courses' });
 
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(dialog).toHaveClass('rise', 'rounded-t-(--radius-sheet)');
+    expect(dialog).toHaveClass('sheet-in', 'rounded-t-(--radius-sheet)');
     expect(screen.getByRole('heading', { level: 2, name: 'Terminer les courses' })).toBeInTheDocument();
     expect(screen.getByText('Corps')).toBeInTheDocument();
   });

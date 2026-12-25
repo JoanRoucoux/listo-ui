@@ -36,6 +36,7 @@
     "./item-row": "./item-row/index.ts",
     "./list-row": "./list-row/index.ts",
     "./logo": "./logo/index.ts",
+    "./motion": "./motion/index.ts",
     "./presence": "./presence/index.ts",
     "./recipe-pill": "./recipe-pill/index.ts",
     "./segmented": "./segmented/index.ts",

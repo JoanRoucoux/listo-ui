@@ -6,6 +6,7 @@ import {
   computed,
   contentChild,
   effect,
+  inject,
   input,
   model,
   output,
@@ -14,12 +15,13 @@ import {
 } from '@angular/core';
 
 import { UiIcon } from '@joanroucoux/listo-ui/icon';
+import { playMotion, sendOff } from '@joanroucoux/listo-ui/motion';
 
 const OPEN_CLASSES = 'absolute inset-0 z-(--z-sheet)';
 const CLOSED_CLASSES = 'hidden';
 
 const PANEL_CLASSES =
-  'rise no-scrollbar absolute inset-x-0 bottom-0 mx-auto max-w-[calc(var(--column)+2*var(--space-5))] flex flex-col overflow-y-auto box-border rounded-t-(--radius-sheet) bg-(--card) text-(--ink) shadow-(--glass-top) outline-none';
+  'sheet-in no-scrollbar absolute inset-x-0 bottom-0 mx-auto max-w-[calc(var(--column)+2*var(--space-5))] flex flex-col overflow-y-auto box-border rounded-t-(--radius-sheet) bg-(--card) text-(--ink) shadow-(--glass-top) outline-none';
 const HEADER_CLASSES = 'relative shrink-0 px-(--space-5) pt-[10px]';
 const CLOSE_CLASSES =
   'absolute top-(--space-2) right-(--space-3) z-(--z-raised) inline-grid place-items-center size-(--control) rounded-(--radius-round) bg-transparent text-(--ink) no-underline shadow-(--outline) cursor-pointer';
@@ -29,6 +31,8 @@ const BODY_PLAIN_CLASSES = 'pb-(--safe-bottom)';
 const BODY_ACTIONS_CLASSES = 'pb-[6px]';
 const BODY_BESIDE_CLOSE_CLASSES = 'pr-(--row)';
 const FOOTER_CLASSES = 'shrink-0 flex flex-col gap-(--space-3) px-(--space-5) pt-(--space-3) pb-(--safe-bottom)';
+
+const LEAVE = { duration: '--dur-medium', easing: '--ease-drawer' } as const;
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -43,44 +47,46 @@ export class UiSheetActions {}
   imports: [UiIcon],
   template: `
     @if (open()) {
-      <div aria-hidden="true" class="absolute inset-0 bg-(--scrim)" (click)="dismiss()"></div>
-      <section
-        #panel
-        aria-modal="true"
-        role="dialog"
-        tabindex="-1"
-        [attr.aria-labelledby]="title() ? titleId : null"
-        [class]="panelClasses"
-        [style.max-height]="panelMaxHeight()"
-        (keydown.shift.tab)="trap($event, true)"
-        (keydown.tab)="trap($event, false)"
-      >
-        <div [class]="headerClasses">
-          @if (dismissible()) {
-            @if (closeHref(); as href) {
-              <a [attr.aria-label]="closeLabel()" [class]="closeClasses" [href]="href" (click)="closed.emit()">
-                <ui-icon name="close" [size]="18" />
-              </a>
-            } @else {
-              <button type="button" [attr.aria-label]="closeLabel()" [class]="closeClasses" (click)="close()">
-                <ui-icon name="close" [size]="18" />
-              </button>
+      <div #layer class="absolute inset-0 z-(--z-sheet)">
+        <div #scrim aria-hidden="true" class="fade-in absolute inset-0 bg-(--scrim)" (click)="dismiss()"></div>
+        <section
+          #panel
+          aria-modal="true"
+          role="dialog"
+          tabindex="-1"
+          [attr.aria-labelledby]="title() ? titleId : null"
+          [class]="panelClasses"
+          [style.max-height]="panelMaxHeight()"
+          (keydown.shift.tab)="trap($event, true)"
+          (keydown.tab)="trap($event, false)"
+        >
+          <div [class]="headerClasses">
+            @if (dismissible()) {
+              @if (closeHref(); as href) {
+                <a [attr.aria-label]="closeLabel()" [class]="closeClasses" [href]="href" (click)="closed.emit()">
+                  <ui-icon name="close" [size]="18" />
+                </a>
+              } @else {
+                <button type="button" [attr.aria-label]="closeLabel()" [class]="closeClasses" (click)="close()">
+                  <ui-icon name="close" [size]="18" />
+                </button>
+              }
             }
-          }
-          <span aria-hidden="true" class="mx-auto block h-[5px] w-[44px] rounded-(--radius-pill) bg-(--rule)"></span>
-          @if (title()) {
-            <h2 class="type-title-s m-0 mt-(--space-4) pr-(--row) wrap-break-word" [id]="titleId">{{ title() }}</h2>
-          }
-        </div>
-        <div #body [attr.tabindex]="bodyStop() ? 0 : null" [class]="bodyClasses()">
-          <ng-content />
-        </div>
-        @if (hasActions()) {
-          <div data-sheet-actions [class]="footerClasses">
-            <ng-content select="[uiSheetActions]" />
+            <span aria-hidden="true" class="mx-auto block h-[5px] w-[44px] rounded-(--radius-pill) bg-(--rule)"></span>
+            @if (title()) {
+              <h2 class="type-title-s m-0 mt-(--space-4) pr-(--row) wrap-break-word" [id]="titleId">{{ title() }}</h2>
+            }
           </div>
-        }
-      </section>
+          <div #body [attr.tabindex]="bodyStop() ? 0 : null" [class]="bodyClasses()">
+            <ng-content />
+          </div>
+          @if (hasActions()) {
+            <div data-sheet-actions [class]="footerClasses">
+              <ng-content select="[uiSheetActions]" />
+            </div>
+          }
+        </section>
+      </div>
     }
   `,
   host: {
@@ -106,6 +112,9 @@ export class UiSheet {
   protected readonly footerClasses = FOOTER_CLASSES;
   protected readonly titleId = 'ui-sheet-title-' + nextTitleId++;
 
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly layer = viewChild<ElementRef<HTMLElement>>('layer');
+  private readonly scrim = viewChild<ElementRef<HTMLElement>>('scrim');
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');
   private readonly actions = contentChild(UiSheetActions);
@@ -133,14 +142,37 @@ export class UiSheet {
 
       const page = panel.ownerDocument;
       const opener = page.activeElement as HTMLElement | null;
+      const container = this.element.offsetParent;
+      const layer = this.layer()!.nativeElement;
+      const scrim = this.scrim()!.nativeElement;
+      const body = this.body()!.nativeElement;
+      let scrolled = 0;
+      let settled = false;
 
-      panel.focus();
+      body.addEventListener('scroll', () => (scrolled = body.scrollTop), { passive: true });
+      panel.addEventListener('animationend', ({ target }) => (settled ||= target === panel));
+      panel.focus({ preventScroll: true });
       onCleanup(() => {
         const active = page.activeElement;
         const lost = !active || active === page.body || panel.contains(active);
 
         if (lost && opener?.isConnected) {
           opener.focus();
+        }
+
+        if (settled && container?.isConnected) {
+          sendOff(
+            layer,
+            () => {
+              container.prepend(layer);
+              body.scrollTop = scrolled;
+            },
+            () => {
+              playMotion(scrim, [{ opacity: 1 }, { opacity: 0 }], LEAVE);
+
+              return playMotion(panel, [{ translate: '0 0' }, { translate: '0 100%' }], LEAVE);
+            },
+          );
         }
       });
     });

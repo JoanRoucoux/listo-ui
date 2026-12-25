@@ -27,7 +27,7 @@ const meta: Meta<TabBarArgs> = {
 
 #### Accessibility
 
-* Below \`64rem\`, once the \`scroller\` is past 48px and moves down, the pill cross fades into a round button showing the current tab. It expands on scroll up, at the top, on a tap of the button or when a tab receives focus. Without \`scroller\`, or without a current tab, it never shrinks.
+* Below \`64rem\`, once the \`scroller\` is past 48px and moves down, the pill folds towards the current tab, down to a round button showing the current tab. It expands on scroll up, at the top, on a tap of the button or when a tab receives focus. Without \`scroller\`, or without a current tab, it never shrinks.
 * While shrunk every tab stays in the tab order and keeps its name, and the round button is hidden from assistive technology.
 * The bar is a \`<nav>\` named by \`label\`. Each tab is a real link and the current one carries \`aria-current="page"\`.
 * A tab takes \`label\`, \`icon\`, an optional \`iconCurrent\` shown while current, and \`current\`. Without \`href\` a tab links to \`#\`.

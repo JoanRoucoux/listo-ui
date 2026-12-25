@@ -9,6 +9,7 @@ export const config: SheriffConfig = {
   depRules: {
     root: ['component:*'],
     'component:*': [],
+    'component:src': ['component:motion', 'component:sheet', 'component:toast'],
     'component:button': ['component:icon'],
     'component:icon-button': ['component:icon'],
     'component:badge': ['component:icon', 'component:aisle-tag'],
@@ -26,11 +27,11 @@ export const config: SheriffConfig = {
     'component:course-banner': ['component:avatar'],
     'component:empty': ['component:button'],
     'component:presence': ['component:avatar', 'component:aisle-tag'],
-    'component:toast': ['component:icon', 'component:avatar', 'component:aisle-tag'],
+    'component:toast': ['component:icon', 'component:avatar', 'component:aisle-tag', 'component:motion'],
     'component:item-row': ['component:check', 'component:avatar', 'component:aisle-tag'],
     'component:list-row': ['component:icon', 'component:avatar'],
     'component:swipe-row': ['component:icon', 'component:item-row'],
-    'component:sheet': ['component:icon', 'component:button'],
+    'component:sheet': ['component:icon', 'component:button', 'component:motion'],
     'component:input': ['component:control'],
   },
 };
