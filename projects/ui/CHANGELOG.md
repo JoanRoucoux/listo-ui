@@ -14,5 +14,6 @@
 - `--column` (448px) is the width of the reading column on large screens.
 - `UiTabBar` takes `scroller`: below 64rem it shrinks into a round button of the current tab while that element scrolls down. The glass now sits on an inner element of the `nav`, and the tabs follow the columns of the `nav` through a subgrid.
 - `UiTabBar` has four equal columns instead of three, and `UiIcon` gains `tag` and `tag-filled`, for the Articles section.
+- `UiSortHandle` puts the rows of a list in order: drag its grip, tap it for two arrows, or use the up and down keys.
 - `UiStepper` takes `decrementIcon`, to show that the next step removes.
 - Motion: `UiTabBar` folds towards its current tab, `UiSheet` slides in and out behind a fading scrim, and a floating `UiToast` leaves by the top. The page is usable as soon as one of them closes: what still moves is inert. New tokens `--dur-medium`, `--dur-long`, `--ease-drawer` and `--ease-move`, new `sheet-in` and `fade-in` styles, and `motion` exports `playMotion` and `sendOff`, which play nothing under reduced motion.
