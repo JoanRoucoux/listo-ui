@@ -148,6 +148,25 @@ describe('UiSwipeRow', () => {
     vi.useRealTimers();
   });
 
+  it('draws the icons of its actions once the row is touched', async () => {
+    const { point } = await setup();
+    const edit = screen.getByRole('button', { name: 'Modifier Bananes' });
+    expect(edit.querySelector('svg')).toBeNull();
+
+    point('pointerDown', 300);
+
+    expect(edit.querySelector('svg')).toBeInTheDocument();
+  });
+
+  it('has no "more" button without a mouse', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+
+    const { front } = await setup();
+
+    expect(front.querySelector(':scope > button[aria-hidden]')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it('peeks at its actions, then comes back', async () => {
     const { front, row: button } = await setup();
     const cancel = vi.fn();

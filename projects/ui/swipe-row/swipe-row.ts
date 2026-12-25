@@ -3,6 +3,7 @@ import {
   DestroyRef,
   ElementRef,
   computed,
+  effect,
   inject,
   input,
   model,
@@ -59,21 +60,25 @@ const PEEK = { translate: '-72px 0' };
   template: `
     <div #front [class]="frontClasses()" [style.translate]="shift() + 'px 0'">
       <ng-content />
-      <button
-        aria-hidden="true"
-        tabindex="-1"
-        type="button"
-        [class]="moreClasses"
-        (click)="open.set(true)"
-        (mousedown)="$event.preventDefault()"
-      >
-        <ui-icon name="more" [size]="20" />
-      </button>
+      @if (mouse) {
+        <button
+          aria-hidden="true"
+          tabindex="-1"
+          type="button"
+          [class]="moreClasses"
+          (click)="open.set(true)"
+          (mousedown)="$event.preventDefault()"
+        >
+          <ui-icon name="more" [size]="20" />
+        </button>
+      }
     </div>
     <div #strip class="absolute inset-y-0 right-0 flex" (focusin)="onFocusIn($event)" (focusout)="onFocusOut($event)">
       @for (action of actions(); track action.id) {
         <button type="button" [class]="actionClasses(action)" (click)="run(action.id)">
-          <ui-icon [name]="action.icon" [size]="20" />
+          @if (dressed() || open()) {
+            <ui-icon [name]="action.icon" [size]="20" />
+          }
           <span
             >{{ action.label }} <span class="sr-only">{{ name() }}</span></span
           >
@@ -88,7 +93,6 @@ const PEEK = { translate: '-72px 0' };
     '(pointerup)': 'onPointerEnd($event)',
     '(pointercancel)': 'onPointerEnd($event)',
     '(contextmenu)': 'onContextMenu($event)',
-    '(document:pointerdown)': 'onDocumentPointerDown($event)',
   },
 })
 export class UiSwipeRow {
@@ -110,6 +114,8 @@ export class UiSwipeRow {
   private releasedAt = -Infinity;
 
   protected readonly moreClasses = MORE_CLASSES;
+  protected readonly mouse = matchMedia('(any-pointer: fine)').matches;
+  protected readonly dressed = signal(false);
   protected readonly shift = computed(() => this.offset() ?? (this.open() ? -this.full() : 0));
   protected readonly frontClasses = computed(() =>
     this.offset() === null ? `${FRONT_CLASSES} ${SETTLE_CLASSES}` : FRONT_CLASSES,
@@ -118,9 +124,24 @@ export class UiSwipeRow {
   constructor() {
     this.element.addEventListener('click', (event) => this.onClickCapture(event), { capture: true });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.hold));
+    effect((onCleanup) => {
+      if (!this.open()) {
+        return;
+      }
+      this.dressed.set(true);
+      const page = this.element.ownerDocument;
+      const closeOutside = (event: Event): void => {
+        if (!this.element.contains(event.target as Node)) {
+          this.open.set(false);
+        }
+      };
+      page.addEventListener('pointerdown', closeOutside);
+      onCleanup(() => page.removeEventListener('pointerdown', closeOutside));
+    });
   }
 
   peek(): void {
+    this.dressed.set(true);
     const animation = playMotion(
       this.front().nativeElement,
       [REST, { ...PEEK, offset: 0.35 }, { ...PEEK, offset: 0.6 }, REST],
@@ -154,12 +175,6 @@ export class UiSwipeRow {
     }
   }
 
-  protected onDocumentPointerDown(event: PointerEvent): void {
-    if (this.open() && !this.element.contains(event.target as Node)) {
-      this.open.set(false);
-    }
-  }
-
   protected onContextMenu(event: Event): void {
     if (this.held !== null || (this.drag && this.drag.touch)) {
       event.preventDefault();
@@ -167,6 +182,7 @@ export class UiSwipeRow {
   }
 
   protected onPointerDown(event: PointerEvent): void {
+    this.dressed.set(true);
     this.releasedAt = -Infinity;
     this.held = null;
     clearTimeout(this.hold);
