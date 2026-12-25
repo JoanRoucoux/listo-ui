@@ -141,6 +141,9 @@ export class UiSwipeRow {
   }
 
   peek(): void {
+    if (this.drag || this.held !== null || this.open()) {
+      return;
+    }
     this.dressed.set(true);
     const animation = playMotion(
       this.front().nativeElement,
@@ -217,7 +220,7 @@ export class UiSwipeRow {
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
 
-    if (Math.max(Math.abs(dx), Math.abs(dy)) > START) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) >= START) {
       clearTimeout(this.hold);
     }
 

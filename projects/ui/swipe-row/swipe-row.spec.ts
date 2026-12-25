@@ -148,6 +148,34 @@ describe('UiSwipeRow', () => {
     vi.useRealTimers();
   });
 
+  it('follows a finger that starts to swipe then rests, instead of opening', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { front, point, settle } = await setup();
+
+    point('pointerDown', 300, 20, { pointerType: 'touch' });
+    point('pointerMove', 292);
+    vi.advanceTimersByTime(1000);
+    settle();
+    expect(front).toHaveStyle({ translate: '-8px 0' });
+    point('pointerUp', 292);
+
+    expect(front).toHaveStyle({ translate: '0px 0' });
+    vi.useRealTimers();
+  });
+
+  it('does not peek under a finger or while open', async () => {
+    const { front, point } = await setup();
+    const animate = vi.fn();
+    front.animate = animate as unknown as HTMLElement['animate'];
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+
+    point('pointerDown', 300);
+    screen.getByRole('button', { name: 'Montrer' }).click();
+
+    expect(animate).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
   it('draws the icons of its actions once the row is touched', async () => {
     const { point } = await setup();
     const edit = screen.getByRole('button', { name: 'Modifier Bananes' });
