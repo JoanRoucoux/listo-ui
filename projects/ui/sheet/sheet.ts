@@ -17,12 +17,15 @@ import {
 import { UiIcon } from '@joanroucoux/listo-ui/icon';
 import { playMotion, sendOff } from '@joanroucoux/listo-ui/motion';
 
+import { type LetGo, dragToDismiss } from './internal/drag';
+
 const OPEN_CLASSES = 'absolute inset-0 z-(--z-sheet)';
 const CLOSED_CLASSES = 'hidden';
 
 const PANEL_CLASSES =
   'sheet-in no-scrollbar absolute inset-x-0 bottom-0 mx-auto max-w-[calc(var(--column)+2*var(--space-5))] flex flex-col overflow-y-auto box-border rounded-t-(--radius-sheet) bg-(--card) text-(--ink) shadow-(--glass-top) outline-none';
-const HEADER_CLASSES = 'relative shrink-0 px-(--space-5) pt-[10px]';
+const HEADER_CLASSES = 'relative shrink-0 px-(--space-5) pt-[10px] pb-(--space-1)';
+const HEADER_GRAB_CLASSES = 'touch-none cursor-grab active:cursor-grabbing select-none';
 const CLOSE_CLASSES =
   'absolute top-(--space-2) right-(--space-3) z-(--z-raised) inline-grid place-items-center size-(--control) rounded-(--radius-round) bg-transparent text-(--ink) no-underline shadow-(--outline) cursor-pointer';
 const BODY_CLASSES =
@@ -32,7 +35,7 @@ const BODY_ACTIONS_CLASSES = 'pb-[6px]';
 const BODY_BESIDE_CLOSE_CLASSES = 'pr-(--row)';
 const FOOTER_CLASSES = 'shrink-0 flex flex-col gap-(--space-3) px-(--space-5) pt-(--space-3) pb-(--safe-bottom)';
 
-const LEAVE = { duration: '--dur-medium', easing: '--ease-drawer' } as const;
+const REST = { at: 0, shade: 1, duration: '--dur-medium' } as const;
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -48,7 +51,7 @@ export class UiSheetActions {}
   template: `
     @if (open()) {
       <div #layer class="absolute inset-0 z-(--z-sheet)">
-        <div #scrim aria-hidden="true" class="fade-in absolute inset-0 bg-(--scrim)" (click)="dismiss()"></div>
+        <div #scrim aria-hidden="true" class="sheet-shade absolute inset-0 bg-(--scrim)" (click)="dismiss()"></div>
         <section
           #panel
           aria-modal="true"
@@ -60,7 +63,7 @@ export class UiSheetActions {}
           (keydown.shift.tab)="trap($event, true)"
           (keydown.tab)="trap($event, false)"
         >
-          <div [class]="headerClasses">
+          <div #header [class]="headerClasses()">
             @if (dismissible()) {
               @if (closeHref(); as href) {
                 <a [attr.aria-label]="closeLabel()" [class]="closeClasses" [href]="href" (click)="closed.emit()">
@@ -72,7 +75,12 @@ export class UiSheetActions {}
                 </button>
               }
             }
-            <span aria-hidden="true" class="mx-auto block h-[5px] w-[44px] rounded-(--radius-pill) bg-(--rule)"></span>
+            @if (dismissible()) {
+              <span
+                aria-hidden="true"
+                class="mx-auto block h-[5px] w-[44px] rounded-(--radius-pill) bg-(--muted) opacity-50"
+              ></span>
+            }
             @if (title()) {
               <h2 class="type-title-s m-0 mt-(--space-4) pr-(--row) wrap-break-word" [id]="titleId">{{ title() }}</h2>
             }
@@ -107,7 +115,6 @@ export class UiSheet {
   readonly closed = output<void>();
 
   protected readonly panelClasses = PANEL_CLASSES;
-  protected readonly headerClasses = HEADER_CLASSES;
   protected readonly closeClasses = CLOSE_CLASSES;
   protected readonly footerClasses = FOOTER_CLASSES;
   protected readonly titleId = 'ui-sheet-title-' + nextTitleId++;
@@ -116,11 +123,15 @@ export class UiSheet {
   private readonly layer = viewChild<ElementRef<HTMLElement>>('layer');
   private readonly scrim = viewChild<ElementRef<HTMLElement>>('scrim');
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  private readonly header = viewChild<ElementRef<HTMLElement>>('header');
   private readonly body = viewChild<ElementRef<HTMLElement>>('body');
   private readonly actions = contentChild(UiSheetActions);
 
   protected readonly hasActions = computed(() => this.actions() !== undefined);
   protected readonly classes = computed(() => (this.open() ? OPEN_CLASSES : CLOSED_CLASSES));
+  protected readonly headerClasses = computed(() =>
+    this.dismissible() ? `${HEADER_CLASSES} ${HEADER_GRAB_CLASSES}` : HEADER_CLASSES,
+  );
   protected readonly panelMaxHeight = computed(() => `min(${this.maxHeight()}px, 100% - var(--space-6))`);
   protected readonly bodyClasses = computed(() => {
     const spacing = this.hasActions() ? BODY_ACTIONS_CLASSES : BODY_PLAIN_CLASSES;
@@ -146,11 +157,27 @@ export class UiSheet {
       const layer = this.layer()!.nativeElement;
       const scrim = this.scrim()!.nativeElement;
       const body = this.body()!.nativeElement;
+      const header = this.header()!.nativeElement;
       let scrolled = 0;
       let settled = false;
+      let letGo: LetGo | undefined;
 
       body.addEventListener('scroll', () => (scrolled = body.scrollTop), { passive: true });
       panel.addEventListener('animationend', ({ target }) => (settled ||= target === panel));
+      dragToDismiss(
+        { header, panel, scrim },
+        {
+          enabled: () => this.dismissible(),
+          grabbed: () => {
+            settled = true;
+            letGo = undefined;
+          },
+          thrown: (thrown) => {
+            letGo = thrown;
+            this.dismiss();
+          },
+        },
+      );
       panel.focus({ preventScroll: true });
       onCleanup(() => {
         const active = page.activeElement;
@@ -168,9 +195,12 @@ export class UiSheet {
               body.scrollTop = scrolled;
             },
             () => {
-              playMotion(scrim, [{ opacity: 1 }, { opacity: 0 }], LEAVE);
+              const { at, shade, duration } = letGo ?? REST;
+              const motion = { duration, easing: '--ease-drawer' } as const;
 
-              return playMotion(panel, [{ translate: '0 0' }, { translate: '0 100%' }], LEAVE);
+              playMotion(scrim, [{ opacity: shade }, { opacity: 0 }], motion);
+
+              return playMotion(panel, [{ translate: `0 ${at}px` }, { translate: '0 100%' }], motion);
             },
           );
         }

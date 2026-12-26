@@ -1,246 +1,249 @@
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { type ItemRowMode, UiItemRow } from './item-row';
+import { ITEM_ROW_MODES, type ItemRowMode, UiItemRow } from './item-row';
+
+const imports = [UiItemRow];
+const host = (container: Element): HTMLElement => container.querySelector('ui-item-row') as HTMLElement;
 
 describe('UiItemRow', () => {
-  it('is a plain pressed-state button named by its name', async () => {
-    await render('<button ui-item-row name="Beurre doux"></button>', { imports: [UiItemRow] });
+  it('is a plain row with one round button in take mode', async () => {
+    const { container } = await render('<ui-item-row name="Beurre doux" />', { imports });
 
-    const row = screen.getByRole('button', { name: 'Beurre doux' });
+    const round = screen.getByRole('button', { name: 'Prendre Beurre doux' });
 
-    expect(row).toHaveAttribute('type', 'button');
-    expect(row).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(round).toHaveAttribute('type', 'button');
+    expect(round).toHaveAttribute('aria-pressed', 'false');
+    expect(round).toHaveClass('w-[72px]');
+    expect(round.firstElementChild).toHaveClass('size-(--avatar-s)', 'shadow-(--outline)');
+    expect(round.querySelector('svg')).toBeNull();
+    expect(host(container)).toHaveClass('flex', 'items-stretch', 'min-h-(--row)');
   });
 
-  it('keeps an explicit type', async () => {
-    await render('<button ui-item-row type="submit" name="Beurre doux"></button>', { imports: [UiItemRow] });
+  it.each<[ItemRowMode, string]>([
+    ['take', 'Prendre Lait'],
+    ['pick', 'Ajouter Lait'],
+    ['add', 'Mettre Lait sur la liste'],
+    ['keep', 'Garder Lait'],
+  ])('names the round of %s mode', async (mode, name) => {
+    await render('<ui-item-row name="Lait" [mode]="mode" />', { imports, componentProperties: { mode } });
 
-    expect(screen.getByRole('button', { name: 'Beurre doux' })).toHaveAttribute('type', 'submit');
+    expect(screen.getByRole('button', { name })).toBeInTheDocument();
   });
 
-  it('toggles on click and strikes the name through', async () => {
-    await render('<button ui-item-row name="Beurre doux"></button>', { imports: [UiItemRow] });
+  it.each<[ItemRowMode, boolean, boolean, string | null, string | null]>([
+    ['take', false, false, null, null],
+    ['take', true, true, 'bg-(--mark)', 'line-through'],
+    ['pick', false, false, null, 'text-(--muted)'],
+    ['pick', true, true, 'bg-(--mark)', null],
+    ['add', false, true, 'shadow-(--outline)', null],
+    ['add', true, true, 'bg-(--mark)', null],
+    ['keep', false, true, 'shadow-(--outline)', 'line-through'],
+    ['keep', true, true, 'shadow-(--outline)', null],
+  ])('draws %s mode when checked is %s', async (mode, checked, glyph, disc, tone) => {
+    await render('<ui-item-row name="Lait" quantity="1 L" [mode]="mode" [checked]="checked" />', {
+      imports,
+      componentProperties: { mode, checked },
+    });
 
-    const row = screen.getByRole('button', { name: 'Beurre doux' });
-    await userEvent.click(row);
+    const round = screen.getByRole('button');
 
-    expect(row).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Beurre doux')).toHaveClass('line-through', 'text-(--muted)');
-
-    await userEvent.click(row);
-
-    expect(row).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByText('Beurre doux')).not.toHaveClass('line-through');
+    expect(round.querySelector('svg') !== null).toBe(glyph);
+    if (disc) {
+      expect(round.firstElementChild).toHaveClass(disc);
+    }
+    for (const text of ['Lait', '1 L']) {
+      if (tone) {
+        expect(screen.getByText(text)).toHaveClass(tone);
+      } else {
+        expect(screen.getByText(text)).not.toHaveClass('line-through', 'text-(--muted)');
+      }
+    }
   });
 
-  it('emits the checked model', async () => {
+  it('has no round in static mode', async () => {
+    await render('<ui-item-row name="Pois chiches" mode="static" />', { imports });
+
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText('Pois chiches')).not.toHaveClass('line-through');
+  });
+
+  it('exports its five modes', () => {
+    expect(ITEM_ROW_MODES).toEqual(['take', 'pick', 'add', 'keep', 'static']);
+  });
+
+  it('flips the model exactly once per press on the round', async () => {
     const checkedChange = vi.fn();
-    await render('<button ui-item-row name="Beurre doux" (checkedChange)="checkedChange($event)"></button>', {
-      imports: [UiItemRow],
+    await render('<ui-item-row name="Lait" (checkedChange)="checkedChange($event)" />', {
+      imports,
+      componentProperties: { checkedChange },
+    });
+    const round = screen.getByRole('button');
+
+    await userEvent.click(round);
+
+    expect(checkedChange.mock.calls).toEqual([[true]]);
+    expect(round).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(round);
+
+    expect(checkedChange.mock.calls).toEqual([[true], [false]]);
+    expect(round).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('follows a parent that takes the change back', async () => {
+    const changed: boolean[] = [];
+    const { fixture, rerender } = await render(
+      '<ui-item-row name="Lait" [checked]="checked" (checkedChange)="store($event)" />',
+      {
+        imports,
+        componentProperties: {
+          checked: false,
+          store: (value: boolean) => changed.push(value),
+        },
+      },
+    );
+    await userEvent.click(screen.getByRole('button'));
+    await rerender({ componentProperties: { checked: true }, partialUpdate: true });
+    await rerender({ componentProperties: { checked: false }, partialUpdate: true });
+    await fixture.whenStable();
+
+    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'false');
+    expect(changed).toEqual([true]);
+  });
+
+  it('does not press when its row is pressed outside the round', async () => {
+    const checkedChange = vi.fn();
+    await render('<ui-item-row name="Lait" (checkedChange)="checkedChange($event)" />', {
+      imports,
       componentProperties: { checkedChange },
     });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Beurre doux' }));
+    await userEvent.click(screen.getByText('Lait'));
 
-    expect(checkedChange).toHaveBeenCalledWith(true);
+    expect(checkedChange).not.toHaveBeenCalled();
   });
 
-  it('starts checked when bound', async () => {
-    await render('<button ui-item-row name="Beurre doux" [checked]="true"></button>', { imports: [UiItemRow] });
-
-    expect(screen.getByRole('button', { name: 'Beurre doux' })).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  it('keeps the name plain when checked without a box', async () => {
-    await render('<button ui-item-row name="Beurre doux" [checked]="true" [check]="false"></button>', {
-      imports: [UiItemRow],
-    });
-
-    expect(screen.getByText('Beurre doux')).not.toHaveClass('line-through');
-  });
-
-  it('draws the box at the start by default and at the end on demand', async () => {
+  it('opens from the text, beside the round and never around it', async () => {
+    const opened = vi.fn();
+    const checkedChange = vi.fn();
     await render(
-      '<button ui-item-row name="Un"></button><button ui-item-row name="Deux" checkPlacement="end"></button>',
-      { imports: [UiItemRow] },
+      '<ui-item-row name="Lait" quantity="1 L" [openable]="true" (opened)="opened()" (checkedChange)="checkedChange()" />',
+      { imports, componentProperties: { opened, checkedChange } },
+    );
+    const [text, round] = screen.getAllByRole('button');
+
+    await userEvent.click(text!);
+
+    expect(text).toHaveTextContent('Lait');
+    expect(text).toHaveAttribute('type', 'button');
+    expect(text).not.toHaveAttribute('aria-expanded');
+    expect(text!.contains(round!)).toBe(false);
+    expect(text!.nextElementSibling).toBe(round);
+    expect(opened).toHaveBeenCalledTimes(1);
+    expect(checkedChange).not.toHaveBeenCalled();
+    expect(screen.getByText('1 L')).toHaveClass('underline', 'decoration-dashed');
+  });
+
+  it('tells whether the text is unfolded', async () => {
+    await render('<ui-item-row name="Lait" [openable]="true" [expanded]="false" />', { imports });
+
+    expect(screen.getByRole('button', { name: 'Lait' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('ends an openable static row with a chevron', async () => {
+    const { container } = await render('<ui-item-row name="Lait" mode="static" [openable]="true" />', { imports });
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(host(container).lastElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(host(container).lastElementChild?.querySelector('svg')).not.toBeNull();
+  });
+
+  it('underlines no quantity that is struck through or cannot open', async () => {
+    await render(
+      '<ui-item-row name="Un" quantity="1 L" [openable]="true" [checked]="true" /><ui-item-row name="Deux" quantity="2 L" />',
+      { imports },
     );
 
-    const first = screen.getByRole('button', { name: 'Un' });
-    const second = screen.getByRole('button', { name: 'Deux' });
-
-    expect(first.firstElementChild).toHaveAttribute('aria-hidden', 'true');
-    expect(second.lastElementChild).toHaveAttribute('aria-hidden', 'true');
-    expect(second.firstElementChild).not.toHaveAttribute('aria-hidden');
+    expect(screen.getByText('1 L')).not.toHaveClass('underline');
+    expect(screen.getByText('2 L')).not.toHaveClass('underline');
+    expect(screen.getByText('2 L')).toHaveClass('text-(--ink)', 'tabular-nums');
   });
 
-  it('draws no box without check', async () => {
-    await render('<button ui-item-row name="Un" [check]="false"></button>', { imports: [UiItemRow] });
+  it('disables both buttons', async () => {
+    await render('<ui-item-row name="Lait" [openable]="true" [disabled]="true" />', { imports });
 
-    expect(screen.getByRole('button', { name: 'Un' }).querySelector('[aria-hidden]')).toBeNull();
+    for (const button of screen.getAllByRole('button')) {
+      expect(button).toBeDisabled();
+    }
   });
 
-  it('shows the quantity', async () => {
-    await render('<button ui-item-row name="Beurre doux" quantity="250 g"></button>', { imports: [UiItemRow] });
+  it('takes another name for the round', async () => {
+    await render('<ui-item-row name="Lait" actionLabel="Cocher le lait" />', { imports });
 
-    expect(screen.getByText('250 g')).toHaveClass('tabular-nums');
+    expect(screen.getByRole('button', { name: 'Cocher le lait' })).toBeInTheDocument();
   });
 
-  it('has a dashed separator unless turned off', async () => {
-    await render(
-      '<button ui-item-row name="Un"></button><button ui-item-row name="Deux" [separator]="false"></button>',
-      {
-        imports: [UiItemRow],
-      },
-    );
-
-    expect(screen.getByRole('button', { name: 'Un' })).toHaveClass('border-dashed');
-    expect(screen.getByRole('button', { name: 'Deux' })).not.toHaveClass('border-dashed');
-  });
-
-  it('shows the note as sub-line', async () => {
-    await render('<button ui-item-row name="Pommes de terre" note="Pour le gratin" addedBy="Sam"></button>', {
-      imports: [UiItemRow],
+  it('mutes what is around the searched text', async () => {
+    const { container } = await render('<ui-item-row name="Beurre doux" [match]="match" mode="static" />', {
+      imports,
+      componentProperties: { match: [3, 6] },
     });
+
+    const name = container.querySelector('.type-item') as HTMLElement;
+    const parts = [...name.querySelectorAll('span')];
+
+    expect(name.textContent).toBe('Beurre doux');
+    expect(parts.map((part) => part.textContent)).toEqual(['Beu', 'rre', ' doux']);
+    expect(parts[0]).toHaveClass('text-(--muted)');
+    expect(parts[1]).not.toHaveClass('text-(--muted)');
+    expect(parts[2]).toHaveClass('text-(--muted)');
+    expect(name).toHaveClass('wrap-anywhere');
+  });
+
+  it('shows the note, over the author and without the avatar', async () => {
+    const { container } = await render('<ui-item-row name="Lait" note="Pour le gratin" addedBy="Sam" />', { imports });
 
     expect(screen.getByText('Pour le gratin')).toBeInTheDocument();
-    expect(screen.queryByText('Ajouté par Sam')).not.toBeInTheDocument();
-    expect(screen.getByText('S')).toBeInTheDocument();
+    expect(screen.queryByText('Ajouté par Sam')).toBeNull();
+    expect(container.querySelector('[ui-avatar]')).toBeNull();
   });
 
   it('shows who added the item without a note', async () => {
-    await render('<button ui-item-row name="Bananes" addedBy="Sam"></button>', { imports: [UiItemRow] });
+    const { container } = await render('<ui-item-row name="Lait" addedBy="Sam" aisle="r-frais" />', { imports });
 
     expect(screen.getByText('Ajouté par Sam')).toBeInTheDocument();
-    expect(screen.getByText('S')).toBeInTheDocument();
+    expect(container.querySelector('[ui-avatar]')).toHaveTextContent('S');
+    expect(screen.queryByText('Frais')).toBeNull();
   });
 
-  it('shows the note without an avatar when nobody added it', async () => {
-    await render('<button ui-item-row name="Bananes" note="Bien mûres"></button>', { imports: [UiItemRow] });
-
-    expect(screen.getByText('Bien mûres')).toBeInTheDocument();
-    expect(screen.queryByText('?')).not.toBeInTheDocument();
-  });
-
-  it('falls back to the aisle dot and default name', async () => {
-    await render('<button ui-item-row name="Beurre doux" aisle="r-frais"></button>', { imports: [UiItemRow] });
+  it('falls back to the aisle dot and name', async () => {
+    const { container } = await render('<ui-item-row name="Beurre doux" aisle="r-frais" />', { imports });
 
     expect(screen.getByText('Frais')).toBeInTheDocument();
-    expect(screen.getByRole('button').querySelector('[style]')).toHaveProperty('style.background', 'var(--r-frais)');
+    expect(container.querySelector('[style]')).toHaveProperty('style.background', 'var(--r-frais)');
   });
 
   it('prefers a given aisle name', async () => {
-    await render('<button ui-item-row name="Beurre doux" aisle="r-frais" aisleName="Crèmerie"></button>', {
-      imports: [UiItemRow],
-    });
+    await render('<ui-item-row name="Beurre doux" aisle="r-frais" aisleName="Crèmerie" />', { imports });
 
     expect(screen.getByText('Crèmerie')).toBeInTheDocument();
   });
 
-  it('has no sub-line without note, author or aisle', async () => {
-    await render('<button ui-item-row name="Beurre doux"></button>', { imports: [UiItemRow] });
+  it('has no second line without quantity, note, author or aisle', async () => {
+    const { container } = await render('<ui-item-row name="Beurre doux" mode="static" />', { imports });
 
-    expect(screen.getByRole('button').children).toHaveLength(2);
+    expect(container.querySelector('.type-small')).toBeNull();
   });
 
-  it('does not fire clicks when disabled', async () => {
-    await render('<button ui-item-row name="Beurre doux" disabled></button>', { imports: [UiItemRow] });
-
-    await userEvent.click(screen.getByRole('button', { name: 'Beurre doux' }));
-
-    expect(screen.getByRole('button', { name: 'Beurre doux' })).toHaveAttribute('aria-pressed', 'false');
-  });
-
-  it('is the take mode by default: a checked row is struck through with a box', async () => {
-    const { container } = await render('<button ui-item-row name="Beurre doux" [checked]="true"></button>', {
-      imports: [UiItemRow],
+  it('has a dashed separator unless turned off', async () => {
+    const { container } = await render('<ui-item-row name="Un" /><ui-item-row name="Deux" [separator]="false" />', {
+      imports,
     });
-
-    expect(screen.getByText('Beurre doux')).toHaveClass('line-through');
-    expect(container.querySelector('[aria-hidden="true"]')).toHaveClass('bg-(--mark)');
-  });
-
-  it('keeps the name plain in pick mode but still draws the checked mark box', async () => {
-    const { container } = await render(
-      '<button ui-item-row name="Beurre doux" mode="pick" [checked]="true"></button>',
-      { imports: [UiItemRow] },
-    );
-
-    expect(screen.getByText('Beurre doux')).not.toHaveClass('line-through', 'text-(--muted)');
-    expect(container.querySelector('[aria-hidden="true"]')).toHaveClass('bg-(--mark)');
-    expect(screen.getByRole('button', { name: 'Beurre doux' })).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  it.each<ItemRowMode>(['take', 'pick'])('toggles on click in %s mode', async (mode) => {
-    await render('<button ui-item-row name="Beurre doux" [mode]="mode"></button>', {
-      imports: [UiItemRow],
-      componentProperties: { mode },
-    });
-
-    await userEvent.click(screen.getByRole('button', { name: 'Beurre doux' }));
-
-    expect(screen.getByRole('button', { name: 'Beurre doux' })).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  it('is a static row on a div: no box, no pressed state, no toggle', async () => {
-    const { container } = await render(
-      '<div ui-item-row name="Beurre doux" mode="static" [checked]="true" quantity="250 g"></div>',
-      { imports: [UiItemRow] },
-    );
-
-    const row = container.querySelector('div') as HTMLElement;
-    await userEvent.click(row);
-
-    expect(screen.queryByRole('button')).toBeNull();
-    expect(row).not.toHaveAttribute('aria-pressed');
-    expect(row).not.toHaveAttribute('type');
-    expect(row).not.toHaveClass('cursor-pointer', 'active:bg-(--paper-2)');
-    expect(row).toHaveClass('flex', 'min-h-(--row)');
-    expect(row.querySelector('[aria-hidden="true"]')).toBeNull();
-    expect(screen.getByText('Beurre doux')).not.toHaveClass('line-through');
-    expect(screen.getByText('250 g')).toBeInTheDocument();
-  });
-
-  it('keeps the separator on a static row', async () => {
-    const { container } = await render(
-      '<div ui-item-row name="Un" mode="static"></div><div ui-item-row name="Deux" mode="static" [separator]="false"></div>',
-      { imports: [UiItemRow] },
-    );
-
-    const [first, second] = Array.from(container.querySelectorAll('div'));
+    const [first, second] = [...container.querySelectorAll('ui-item-row')];
 
     expect(first).toHaveClass('border-dashed');
     expect(second).not.toHaveClass('border-dashed');
-  });
-
-  it('never binds aria-pressed nor toggles on a div host, whatever the mode', async () => {
-    const { container } = await render('<div ui-item-row name="Beurre doux"></div>', { imports: [UiItemRow] });
-
-    const row = container.querySelector('div') as HTMLElement;
-    await userEvent.click(row);
-
-    expect(row).not.toHaveAttribute('aria-pressed');
-    expect(row.querySelector('[aria-hidden="true"]')).toBeNull();
-  });
-
-  it('is always static on a div host, even in the default mode', async () => {
-    const { container } = await render('<div ui-item-row name="Beurre doux" [checked]="true"></div>', {
-      imports: [UiItemRow],
-    });
-
-    const row = container.querySelector('div') as HTMLElement;
-
-    expect(row.querySelector('[aria-hidden="true"]')).toBeNull();
-    expect(row).not.toHaveClass('cursor-pointer');
-  });
-
-  it('keeps a button without aria-pressed nor box on a button host in static mode', async () => {
-    await render('<button ui-item-row name="Beurre doux" mode="static"></button>', { imports: [UiItemRow] });
-
-    const row = screen.getByRole('button', { name: 'Beurre doux' });
-    await userEvent.click(row);
-
-    expect(row).not.toHaveAttribute('aria-pressed');
-    expect(row.querySelector('[aria-hidden="true"]')).toBeNull();
   });
 });

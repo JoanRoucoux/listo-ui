@@ -1,22 +1,26 @@
 import { AISLE_KEYS, type Aisle } from '@joanroucoux/listo-ui/aisle-tag';
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { CHECK_PLACEMENTS, type CheckPlacement, ITEM_ROW_MODES, type ItemRowMode, UiItemRow } from './item-row';
+import { ITEM_ROW_MODES, type ItemRowMode, UiItemRow } from './item-row';
 
 type ItemRowArgs = {
   name: string;
+  match: [number, number] | undefined;
   quantity: string | undefined;
   note: string | undefined;
   addedBy: string | undefined;
   aisle: Aisle | undefined;
   aisleName: string | undefined;
   mode: ItemRowMode;
-  checkPlacement: CheckPlacement;
   checked: boolean;
-  check: boolean;
-  separator: boolean;
+  openable: boolean;
+  expanded: boolean | undefined;
+  actionLabel: string | undefined;
   disabled: boolean;
+  separator: boolean;
+  opened: () => void;
+  checkedChange: (checked: boolean) => void;
 };
 
 const meta: Meta<ItemRowArgs> = {
@@ -24,24 +28,24 @@ const meta: Meta<ItemRowArgs> = {
   parameters: {
     docs: {
       description: {
-        component: `The checkable item row of the list: one pressable row with a round box, the name, an optional sub-line and the quantity.
+        component: `The one row for an article, on every screen: the name, its quantity under it, and one round control at the end. The name opens, the round acts.
 
 #### When to use
 
-* For rows inside an aisle band or a card without padding: the list, the finish screen and the add-recipe sheet.
-* With \`checkPlacement="end"\` to put the box after the quantity.
-* With \`mode="pick"\` to choose rows without crossing them out (the add-recipe sheet), and \`mode="static"\` on a \`<div ui-item-row>\` for a read-only row.
+- For any article or ingredient inside an aisle band or a card without padding: the list, the articles, the cupboard check, the finish screen and a recipe.
+- With \`mode\` to say what the round does: \`take\` strikes the name through, \`pick\` only ticks it, \`add\` puts it on the list, \`keep\` keeps it or crosses it out.
 
 #### When not to use
 
-* For a settings or navigation row: use a list row.
-* For an item already in the cart: use a sticker.
+- For a settings or navigation row: use a list row.
+- With a second control, a swipe or a "more" button: what is not the round lives behind the name.
 
 #### Accessibility
 
-* The whole row is a \`<button aria-pressed>\`: Enter and Space toggle it, and the box inside is decorative. A static row is a \`<div ui-item-row>\` with no role and no pressed state: a div host is always static, and \`mode="static"\` is meant for it.
-* The sub-line comes from \`note\`, then \`addedBy\`, then the aisle: the aisle colour is always followed by its name.
-* A checked row in take mode mutes and strikes the name through, so the state never rests on colour alone.`,
+- The round is a \`<button aria-pressed>\` named after what it does ("Prendre Lait", "Mettre Lait sur la liste"), 72px wide by the full height of the row. \`actionLabel\` replaces that name.
+- With \`openable\`, the name and its second line are a second button, beside the round and never around it: it emits \`opened\`, and \`expanded\` sets its \`aria-expanded\` when it unfolds in place.
+- The second line is the quantity, then \`note\`, or the author, or the aisle: the aisle colour is always followed by its name.
+- The host is a plain block: nothing happens on a press outside the two buttons.`,
       },
     },
   },
@@ -49,49 +53,51 @@ const meta: Meta<ItemRowArgs> = {
   render: (args) => ({
     props: args,
     template: `<div class="max-w-sm">
-  <button ui-item-row [name]="name" [quantity]="quantity" [note]="note" [addedBy]="addedBy" [aisle]="aisle" [aisleName]="aisleName" [mode]="mode" [checkPlacement]="checkPlacement" [(checked)]="checked" [check]="check" [separator]="separator" [disabled]="disabled"></button>
+  <ui-item-row [name]="name" [match]="match" [quantity]="quantity" [note]="note" [addedBy]="addedBy" [aisle]="aisle" [aisleName]="aisleName" [mode]="mode" [checked]="checked" (checkedChange)="checkedChange($event)" [openable]="openable" (opened)="opened()" [expanded]="expanded" [actionLabel]="actionLabel" [disabled]="disabled" [separator]="separator" />
 </div>`,
   }),
   args: {
     name: 'Pommes de terre',
+    match: undefined,
     quantity: '1,2 kg',
     note: 'Pour le gratin',
     addedBy: undefined,
     aisle: undefined,
     aisleName: undefined,
     mode: 'take',
-    checkPlacement: 'start',
     checked: false,
-    check: true,
-    separator: false,
+    openable: false,
+    expanded: undefined,
+    actionLabel: undefined,
     disabled: false,
+    separator: false,
+    opened: fn(),
+    checkedChange: fn(),
   },
   argTypes: {
-    name: { control: 'text', description: 'Item name.' },
-    quantity: { control: 'text', description: 'Quantity, tabular, after the name.' },
-    note: { control: 'text', description: 'Sub-line, wins over the author and the aisle.' },
+    name: { control: 'text', description: 'Item name, wraps.' },
+    match: { control: 'object', description: 'Start and end of the searched text, the rest of the name is muted.' },
+    quantity: {
+      control: 'text',
+      description: 'Start of the second line, bold, with a dashed underline when it opens.',
+    },
+    note: { control: 'text', description: 'After the quantity, wins over the author and the aisle.' },
     addedBy: { control: 'text', description: 'Shows a small avatar and "Ajouté par X" when there is no note.' },
     aisle: {
       control: 'select',
       options: [undefined, ...AISLE_KEYS],
-      description: 'With no note and no author, the sub-line shows the aisle dot and name.',
+      description: 'With no note and no author, the second line shows the aisle dot and name.',
     },
-    aisleName: { control: 'text', description: 'Full aisle name for that sub-line.' },
-    mode: {
-      control: 'select',
-      options: [...ITEM_ROW_MODES],
-      description:
-        'Take strikes a checked row through, pick only marks it, static is a plain row with no box and no press (use a div host).',
-    },
-    checkPlacement: {
-      control: 'select',
-      options: [...CHECK_PLACEMENTS],
-      description: 'Box before the name (start) or after the quantity (end).',
-    },
-    checked: { control: 'boolean', description: 'Two-way bound value, toggled by a press on the row.' },
-    check: { control: 'boolean', description: 'Shows the decorative box.' },
+    aisleName: { control: 'text', description: 'Full aisle name for that line.' },
+    mode: { control: 'select', options: [...ITEM_ROW_MODES], description: 'What the round does, static has none.' },
+    checked: { control: 'boolean', description: 'Two-way bound value, flipped by a press on the round.' },
+    openable: { control: 'boolean', description: 'Makes the text a button that emits `opened`.' },
+    expanded: { control: 'boolean', description: '`aria-expanded` of that button, when it unfolds in place.' },
+    actionLabel: { control: 'text', description: 'Accessible name of the round.' },
+    disabled: { control: 'boolean', description: 'Disables both buttons.' },
     separator: { control: 'boolean', description: 'Dashed rule on top of the row.' },
-    disabled: { control: 'boolean', description: 'Native disabled attribute.' },
+    opened: { action: 'opened', table: { disable: true } },
+    checkedChange: { action: 'checkedChange', table: { disable: true } },
   },
 };
 
@@ -104,6 +110,10 @@ export const Checked: Story = {
   args: { checked: true },
 };
 
+export const Openable: Story = {
+  args: { openable: true },
+};
+
 export const AddedBy: Story = {
   args: { name: 'Bananes', quantity: '×6', note: undefined, addedBy: 'Sam' },
 };
@@ -112,26 +122,28 @@ export const WithAisle: Story = {
   args: { name: 'Beurre doux', quantity: '250 g', note: undefined, aisle: 'r-frais' },
 };
 
-export const BoxAtEnd: Story = {
-  args: { checkPlacement: 'end', note: undefined, checked: true },
+export const Searched: Story = {
+  args: { name: 'Beurre doux', match: [0, 3], mode: 'add', note: undefined },
 };
 
 export const Pick: Story = {
-  args: { mode: 'pick', checked: true },
+  args: { mode: 'pick' },
+};
+
+export const Add: Story = {
+  args: { mode: 'add' },
+};
+
+export const Keep: Story = {
+  args: { mode: 'keep' },
 };
 
 export const Static: Story = {
-  render: (args) => ({
-    props: args,
-    template: `<div class="max-w-sm">
-  <div ui-item-row [name]="name" [quantity]="quantity" [note]="note" [mode]="mode" [separator]="separator"></div>
-</div>`,
-  }),
-  args: { mode: 'static', name: 'Beurre doux', quantity: '250 g', note: undefined },
+  args: { mode: 'static', name: 'Pois chiches', quantity: '2 boîtes', note: undefined },
 };
 
-export const NoBox: Story = {
-  args: { check: false },
+export const StaticOpenable: Story = {
+  args: { mode: 'static', openable: true },
 };
 
 export const WithSeparator: Story = {
@@ -139,18 +151,44 @@ export const WithSeparator: Story = {
 };
 
 export const Disabled: Story = {
-  args: { disabled: true },
+  args: { disabled: true, openable: true },
 };
 
-export const TogglesOnPress: Story = {
-  play: async ({ canvasElement }) => {
+export const TakesAndOpens: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { openable: true },
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const row = canvas.getByRole('button', { name: /Pommes de terre/ });
+    const round = canvas.getByRole('button', { name: 'Prendre Pommes de terre' });
 
-    await userEvent.click(row);
-    await expect(row).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(round);
+    await expect(round).toHaveAttribute('aria-pressed', 'true');
+    await expect(args.checkedChange).toHaveBeenCalledTimes(1);
+    await expect(args.opened).not.toHaveBeenCalled();
 
-    await userEvent.click(row);
-    await expect(row).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(canvas.getByRole('button', { name: /^Pommes de terre/ }));
+    await expect(args.opened).toHaveBeenCalledTimes(1);
+    await expect(args.checkedChange).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const LongNameOnASmallPhone: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { name: 'Anticonstitutionnellementanticonstitutionnelle', openable: true },
+  render: (args) => ({
+    props: { ...args, name: args.name.padEnd(60, 'x') },
+    template: `<div class="w-[320px]"><ui-item-row [name]="name" [quantity]="quantity" [openable]="openable" /></div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector('ui-item-row') as HTMLElement;
+    const round = within(canvasElement).getByRole('button', { name: /^Prendre / });
+    const box = row.getBoundingClientRect();
+    const target = round.getBoundingClientRect();
+
+    await expect(box.width).toBe(320);
+    await expect(row.scrollWidth).toBe(row.clientWidth);
+    await expect(target.width).toBe(72);
+    await expect(target.right).toBe(box.right);
+    await expect(target.height).toBeGreaterThanOrEqual(box.height - 2);
   },
 };
