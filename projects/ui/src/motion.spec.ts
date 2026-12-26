@@ -156,24 +156,18 @@ describe('motion', () => {
     await vi.waitFor(() => expect(document.querySelector('[data-leaving]')).toBeNull());
   });
 
-  it.each([
-    ['top', '0 -24px'],
-    ['bottom', '0 24px'],
-  ])('lets a toast placed at the %s leave the way it came', async (placement, away) => {
+  it('lets a floating toast leave upwards', async () => {
     allow(false);
     const frames: Keyframe[][] = [];
     Element.prototype.animate = (keyframes) => {
       frames.push(keyframes as Keyframe[]);
       return { finished: Promise.resolve() } as unknown as Animation;
     };
-    const { fixture } = await render('<ui-toast title="Fait" [placement]="placement" [floating]="true" />', {
-      imports: [UiToast],
-      componentProperties: { placement },
-    });
+    const { fixture } = await render('<ui-toast title="Fait" [floating]="true" />', { imports: [UiToast] });
     await fixture.whenStable();
 
     fixture.destroy();
 
-    expect(frames[0]?.[1]).toMatchObject({ translate: away });
+    expect(frames[0]?.[1]).toMatchObject({ translate: '0 -24px' });
   });
 });

@@ -15,7 +15,7 @@ const SIZE_CLASSES: Record<CardSize, string> = {
 
 const PADDING_CLASSES: Record<CardPadding, string> = {
   m: 'p-(--space-4)',
-  none: 'p-0 overflow-hidden',
+  none: 'p-0 overflow-clip',
 };
 
 const PRESS_CLASSES = 'press cursor-pointer select-none';

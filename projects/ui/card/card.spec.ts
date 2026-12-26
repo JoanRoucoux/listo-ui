@@ -30,7 +30,7 @@ describe('UiCard', () => {
 
   it.each<[CardPadding, string]>([
     ['m', 'p-(--space-4)'],
-    ['none', 'overflow-hidden'],
+    ['none', 'overflow-clip'],
   ])('applies the %s padding classes', async (padding, expectedClass) => {
     await render('<div ui-card [padding]="padding">Curry</div>', {
       imports: [UiCard],

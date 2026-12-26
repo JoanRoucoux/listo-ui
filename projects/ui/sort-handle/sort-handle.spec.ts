@@ -64,6 +64,14 @@ const shifts = (): string[] => rows().map((row) => row.style.translate);
 const untouched = (): boolean => rows().every((row) => !row.getAttribute('style'));
 
 describe('UiSortHandle', () => {
+  it('marks its host, so that a swipe row leaves its presses alone', async () => {
+    const { fixture } = await render('<ui-sort-handle label="Déplacer" upLabel="Monter" downLabel="Descendre" />', {
+      imports: [UiSortHandle],
+    });
+
+    expect(fixture.nativeElement.querySelector('ui-sort-handle')).toHaveAttribute('data-sort-handle');
+  });
+
   let frames: Map<number, FrameRequestCallback>;
   let asked: number;
   let reduced: boolean;

@@ -19,23 +19,10 @@ import { playMotion, sendOff } from '@joanroucoux/listo-ui/motion';
 export const TOAST_WHO_TONES = ['self', 'other'] as const;
 export type ToastWhoTone = (typeof TOAST_WHO_TONES)[number];
 
-export const TOAST_PLACEMENTS = ['top', 'bottom'] as const;
-export type ToastPlacement = (typeof TOAST_PLACEMENTS)[number];
-
 const BASE_CLASSES =
   'flex items-center gap-(--space-3) box-border min-h-(--row) py-(--space-2) pr-(--space-2) pl-(--space-3) rounded-(--radius-tile) bg-(--card) text-(--ink) shadow-[var(--lift),var(--float)]';
-const PLACES: Record<ToastPlacement, { readonly enter: string; readonly at: string; readonly away: string }> = {
-  top: {
-    enter: 'drop',
-    at: 'absolute top-[max(50px,env(safe-area-inset-top))] inset-x-(--space-3) mx-auto max-w-(--column) z-(--z-toast)',
-    away: '0 -24px',
-  },
-  bottom: {
-    enter: 'rise',
-    at: 'absolute bottom-[calc(26px+var(--tabbar)+var(--space-3))] inset-x-(--space-5) mx-auto max-w-(--column) z-(--z-toast)',
-    away: '0 24px',
-  },
-};
+const FLOATING_CLASSES =
+  'absolute top-[max(50px,env(safe-area-inset-top))] inset-x-(--space-3) mx-auto max-w-(--column) z-(--z-toast)';
 const LEAVE = { duration: '--dur-medium', easing: '--ease-drawer' } as const;
 const CLOAKED_CLASSES = 'sr-only';
 
@@ -97,7 +84,6 @@ export class UiToast {
   readonly aisle = input<Aisle>();
   readonly aisleName = input<string>();
   readonly floating = input(false);
-  readonly placement = input<ToastPlacement>('top');
   readonly actionLabel = input<string>();
   readonly closable = input(false);
   readonly closeLabel = input('Fermer');
@@ -122,9 +108,7 @@ export class UiToast {
       return CLOAKED_CLASSES;
     }
 
-    const { enter, at } = PLACES[this.placement()];
-
-    return `${BASE_CLASSES} ${enter}${this.floating() ? ' ' + at : ''}`;
+    return [BASE_CLASSES, 'drop', ...(this.floating() ? [FLOATING_CLASSES] : [])].join(' ');
   });
 
   constructor() {
@@ -147,7 +131,7 @@ export class UiToast {
               toast,
               [
                 { translate: '0 0', opacity: 1 },
-                { translate: PLACES[this.placement()].away, opacity: 0 },
+                { translate: '0 -24px', opacity: 0 },
               ],
               LEAVE,
             ),

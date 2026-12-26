@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 
 import { UiAisleBand } from './aisle-band';
 
@@ -58,5 +59,50 @@ describe('UiAisleBand', () => {
     expect(screen.getByRole('heading', { name: 'Frais' }).id).not.toBe(
       screen.getByRole('heading', { name: 'Épicerie' }).id,
     );
+  });
+
+  it('keeps a plain header unless foldable', async () => {
+    await render('<ui-aisle-band aisle="r-frais" [open]="false"><p>Beurre doux</p></ui-aisle-band>', {
+      imports: [UiAisleBand],
+    });
+
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Frais' })).not.toHaveClass('sticky');
+    expect(screen.getByText('Beurre doux').closest('[inert]')).toBeNull();
+  });
+
+  it('folds and unfolds from its header, open at first', async () => {
+    const openChange = vi.fn();
+    await render(
+      '<ui-aisle-band aisle="r-frais" [foldable]="true" (openChange)="openChange($event)"><p>Beurre doux</p></ui-aisle-band>',
+      { imports: [UiAisleBand], componentProperties: { openChange } },
+    );
+    const header = screen.getByRole('button', { name: 'Frais' });
+    const fold = screen.getByText('Beurre doux').parentElement!.parentElement!;
+
+    expect(header).toHaveAttribute('aria-expanded', 'true');
+    expect(fold).toHaveClass('grid-rows-[1fr]');
+    expect(fold).not.toHaveAttribute('inert');
+    await userEvent.click(header);
+
+    expect(openChange).toHaveBeenLastCalledWith(false);
+    expect(header).toHaveAttribute('aria-expanded', 'false');
+    expect(fold).toHaveClass('grid-rows-[0fr]', 'invisible');
+    expect(fold).toHaveAttribute('inert');
+    await userEvent.click(header);
+    expect(openChange).toHaveBeenLastCalledWith(true);
+  });
+
+  it('sticks its foldable header under the strip of the app, and turns its chevron', async () => {
+    const { container } = await render(
+      '<ui-aisle-band aisle="r-frais" [count]="2" [foldable]="true" [open]="false"></ui-aisle-band>',
+      { imports: [UiAisleBand] },
+    );
+
+    expect(screen.getByRole('heading', { level: 2 })).toHaveClass('sticky', 'top-(--band-top,0px)');
+    expect(screen.getByRole('region', { name: 'Frais' })).toBeInTheDocument();
+    expect(container.querySelector('ui-icon')).not.toHaveClass('rotate-180');
+    await userEvent.click(screen.getByRole('button'));
+    expect(container.querySelector('ui-icon')).toHaveClass('rotate-180');
   });
 });

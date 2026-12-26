@@ -223,7 +223,7 @@
     color: var(--ink);
     background: var(--paper);
   }
-  :where(button, a, input, [role='button'], [tabindex]):focus-visible {
+  :where(button, a, input, select, [role='button'], [tabindex]):focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }

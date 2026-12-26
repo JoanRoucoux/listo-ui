@@ -38,7 +38,7 @@ const meta: Meta<ItemRowArgs> = {
 #### When not to use
 
 - For a settings or navigation row: use a list row.
-- With a second control, a swipe or a "more" button: what is not the round lives behind the name.
+- With a second control or a "more" button: what is not the round lives behind the name, and a swipe row may repeat it.
 
 #### Accessibility
 

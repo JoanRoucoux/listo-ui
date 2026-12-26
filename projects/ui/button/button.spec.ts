@@ -28,6 +28,7 @@ describe('UiButton', () => {
     ['mark', 'bg-(--mark)'],
     ['danger', 'bg-(--danger)'],
     ['text', 'bg-transparent'],
+    ['danger-text', 'text-(--error)'],
   ])('applies the %s variant classes', async (variant, expectedClass) => {
     await render('<button ui-button [variant]="variant">Ajouter</button>', {
       imports: [UiButton],
@@ -49,9 +50,10 @@ describe('UiButton', () => {
     expect(screen.getByRole('button', { name: 'Ajouter' })).toHaveClass(expectedClass);
   });
 
-  it('ignores the size on the text variant', async () => {
-    const { container } = await render('<button ui-button variant="text" size="l" icon="plus">Annuler</button>', {
+  it.each<ButtonVariant>(['text', 'danger-text'])('ignores the size on the %s variant', async (variant) => {
+    const { container } = await render('<button ui-button [variant]="variant" size="l" icon="plus">Annuler</button>', {
       imports: [UiButton],
+      componentProperties: { variant },
     });
 
     expect(screen.getByRole('button', { name: 'Annuler' })).toHaveClass(
