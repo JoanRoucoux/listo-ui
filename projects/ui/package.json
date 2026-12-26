@@ -45,9 +45,9 @@
     "./stepper": "./stepper/index.ts",
     "./sticker": "./sticker/index.ts",
     "./sticker-badge": "./sticker-badge/index.ts",
-    "./swipe-row": "./swipe-row/index.ts",
     "./tab-bar": "./tab-bar/index.ts",
     "./tag": "./tag/index.ts",
-    "./toast": "./toast/index.ts"
+    "./toast": "./toast/index.ts",
+    "./week-strip": "./week-strip/index.ts"
   }
 }

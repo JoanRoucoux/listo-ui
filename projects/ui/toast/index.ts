@@ -1,1 +1,1 @@
-export { TOAST_WHO_TONES, UiToast, type ToastWhoTone } from './toast';
+export { TOAST_PLACEMENTS, TOAST_WHO_TONES, UiToast, type ToastPlacement, type ToastWhoTone } from './toast';

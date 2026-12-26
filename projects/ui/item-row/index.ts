@@ -1,1 +1,1 @@
-export { CHECK_PLACEMENTS, ITEM_ROW_MODES, UiItemRow, type CheckPlacement, type ItemRowMode } from './item-row';
+export { ITEM_ROW_MODES, UiItemRow, type ItemRowMode } from './item-row';

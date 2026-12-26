@@ -7,7 +7,7 @@ export const LIST_ROW_AVATAR_TONES = ['self', 'other'] as const;
 export type ListRowAvatarTone = (typeof LIST_ROW_AVATAR_TONES)[number];
 
 const BASE_CLASSES =
-  'focus-visible:outline-offset-[-3px] flex items-center gap-(--space-3) w-full min-h-(--row) py-(--space-3) pl-(--space-4) pr-(--row-end,var(--space-4)) box-border border-0 bg-transparent text-left no-underline';
+  'focus-visible:outline-offset-[-3px] flex items-center gap-(--space-3) w-full min-h-(--row) py-(--space-3) pl-(--space-4) pr-(--space-4) box-border border-0 bg-transparent text-left no-underline';
 const SEPARATOR_CLASSES = 'border-t-2 border-dashed border-(--rule)';
 const PRESSABLE_CLASSES =
   'cursor-pointer select-none active:bg-(--paper-2) disabled:opacity-45 disabled:cursor-not-allowed';

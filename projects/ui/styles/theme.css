@@ -141,6 +141,10 @@
   animation: listo-sheet-in var(--dur-long) var(--ease-drawer);
 }
 
+@utility sheet-shade {
+  animation: listo-fade-in var(--dur-long) var(--ease-drawer);
+}
+
 @utility fade-in {
   animation: listo-fade-in var(--dur-medium) var(--ease-drawer);
 }
@@ -199,6 +203,7 @@
   .drop,
   .rise,
   .sheet-in,
+  .sheet-shade,
   .fade-in {
     animation: none;
   }

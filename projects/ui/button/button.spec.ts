@@ -131,4 +131,20 @@ describe('UiButton', () => {
 
     expect(screen.getByText('Ajouter').closest('a')).toHaveClass('aria-disabled:opacity-45');
   });
+
+  it('writes a detail under the label, in one button', async () => {
+    await render('<button ui-button detail="9 articles">Terminer</button>', { imports: [UiButton] });
+
+    const detail = screen.getByText('9 articles');
+
+    expect(screen.getByRole('button', { name: /Terminer\s*9 articles/ })).toContainElement(detail);
+    expect(detail).toHaveClass('type-small');
+    expect(detail.parentElement).toHaveClass('flex-col', 'leading-tight');
+  });
+
+  it('keeps a single line without a detail', async () => {
+    await render('<button ui-button>Terminer</button>', { imports: [UiButton] });
+
+    expect(screen.getByRole('button').querySelector('.type-small, .flex-col')).toBeNull();
+  });
 });

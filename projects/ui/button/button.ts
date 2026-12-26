@@ -36,7 +36,12 @@ const BLOCK_CLASSES = 'w-full';
     @if (icon(); as name) {
       <ui-icon [name]="name" [size]="iconSize()" />
     }
-    <span><ng-content /></span>
+    <span [class]="detail() ? 'flex flex-col items-center leading-tight' : ''">
+      <span><ng-content /></span>
+      @if (detail()) {
+        <span class="type-small">{{ detail() }}</span>
+      }
+    </span>
   `,
   host: {
     '[class]': 'classes()',
@@ -47,6 +52,7 @@ export class UiButton {
   readonly size = input<ButtonSize>('l');
   readonly block = input(false);
   readonly icon = input<IconName>();
+  readonly detail = input<string>();
 
   protected readonly classes = computed(() => {
     const variant = this.variant();

@@ -32,22 +32,23 @@ const meta: Meta<SheetArgs> = {
 
 #### When to use
 
-* Adding or importing a recipe, picking a store, the week menu, finishing the course.
-* Put the actions in the footer: project each button with \`uiSheetActions\` (and \`block\` on the button) and the sheet stacks them in a sticky footer.
+- Adding or importing a recipe, picking a store, the week menu, finishing the course.
+- Put the actions in the footer: project each button with \`uiSheetActions\` (and \`block\` on the button) and the sheet stacks them in a sticky footer.
 
 #### When not to use
 
-* For a page-level action row: use an action bar.
-* For a message that does not need a decision: use a toast.
+- For a page-level action row: use an action bar.
+- For a message that does not need a decision: use a toast.
 
 #### Accessibility
 
-* The panel is a modal dialog named by its title. It takes focus when it opens and Tab stays inside it. Escape and a click on the scrim close it, and so does the close button.
-* \`open\` is a model: bind it with \`[(open)]\`, and listen to \`closed\` to react to a close. Closing gives focus back to what had it when the sheet opened, unless \`closed\` moved it elsewhere.
-* With \`closeHref\` the close control is a link, and a scrim click or Escape navigates to it instead of closing, after emitting \`closed\`: use it when the sheet is a route. In an app with a router, prefer listening to \`(closed)\` and routing over \`closeHref\`, which does a full page load.
-* With \`[dismissible]="false"\` there is no close control and Escape and the scrim do nothing: the sheet closes only from its own actions.
-* A disabled action is a projected \`<button ui-button uiSheetActions disabled>\`.
-* The sheet covers the nearest positioned parent.`,
+- The header (handle and title) pulls the sheet down: the panel follows the finger, resists upwards, and closes past about a third of its height or on a flick. It is a shortcut only, and the close button stays. A sheet that is not dismissible has no handle and does not move.
+- The panel is a modal dialog named by its title. It takes focus when it opens and Tab stays inside it. Escape and a click on the scrim close it, and so does the close button.
+- \`open\` is a model: bind it with \`[(open)]\`, and listen to \`closed\` to react to a close. Closing gives focus back to what had it when the sheet opened, unless \`closed\` moved it elsewhere.
+- With \`closeHref\` the close control is a link, and a scrim click or Escape navigates to it instead of closing, after emitting \`closed\`: use it when the sheet is a route. In an app with a router, prefer listening to \`(closed)\` and routing over \`closeHref\`, which does a full page load.
+- With \`[dismissible]="false"\` there is no close control and Escape and the scrim do nothing: the sheet closes only from its own actions.
+- A disabled action is a projected \`<button ui-button uiSheetActions disabled>\`.
+- The sheet covers the nearest positioned parent.`,
       },
     },
   },

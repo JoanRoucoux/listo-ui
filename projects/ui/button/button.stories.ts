@@ -9,6 +9,7 @@ type ButtonArgs = {
   size: ButtonSize;
   block: boolean;
   icon: IconName | undefined;
+  detail: string | undefined;
   disabled: boolean;
   label: string;
   onClick: () => void;
@@ -23,33 +24,35 @@ const meta: Meta<ButtonArgs> = {
 
 #### When to use
 
-* \`primary\` for the main action of a screen or sheet, \`secondary\` for the alternative next to it, \`ink\` for a strong action that is not "act", \`mark\` for a "done" action, \`danger\` to sign out or to delete for good.
-* On an \`<a ui-button>\` for navigation that looks like a button.
+- \`primary\` for the main action of a screen or sheet, \`secondary\` for the alternative next to it, \`ink\` for a strong action that is not "act", \`mark\` for a "done" action, \`danger\` to sign out or to delete for good.
+- With \`detail\` to say what the action covers ("9 articles", "pas à pas"), on a large button.
+- On an \`<a ui-button>\` for navigation that looks like a button.
 
 #### When not to use
 
-* More than one \`primary\` per screen or sheet: pink means act, nothing else.
-* For an icon alone: use an icon button. For a filter or a toggle: use a chip.
-* With a label such as "OK": repeat the action with its object, "Ajouter 6 articles".
+- More than one \`primary\` per screen or sheet: pink means act, nothing else.
+- For an icon alone: use an icon button. For a filter or a toggle: use a chip.
+- With a label such as "OK": repeat the action with its object, "Ajouter 6 articles".
 
 #### Accessibility
 
-* A \`<button>\` gets focus, activation with Enter and Space and the disabled state from the platform, and is a plain button unless you set \`type\`.
-* An \`<a ui-button>\` has no disabled state: remove its \`href\` and set \`aria-disabled="true"\`.
-* The icon is decorative: the label stays visible, so the width does not jump.`,
+- A \`<button>\` gets focus, activation with Enter and Space and the disabled state from the platform, and is a plain button unless you set \`type\`.
+- An \`<a ui-button>\` has no disabled state: remove its \`href\` and set \`aria-disabled="true"\`.
+- The icon is decorative: the label stays visible, so the width does not jump.`,
       },
     },
   },
   decorators: [moduleMetadata({ imports: [UiButton] })],
   render: (args) => ({
     props: args,
-    template: `<button ui-button [variant]="variant" [size]="size" [block]="block" [icon]="icon" [disabled]="disabled" (click)="onClick()">{{ label }}</button>`,
+    template: `<button ui-button [variant]="variant" [size]="size" [block]="block" [icon]="icon" [detail]="detail" [disabled]="disabled" (click)="onClick()">{{ label }}</button>`,
   }),
   args: {
     variant: 'primary',
     size: 'l',
     block: false,
     icon: undefined,
+    detail: undefined,
     disabled: false,
     label: 'Terminer les courses',
     onClick: fn(),
@@ -64,6 +67,10 @@ const meta: Meta<ButtonArgs> = {
     size: { control: 'select', options: [...BUTTON_SIZES], description: 'Large is 58px, medium is 44px.' },
     block: { control: 'boolean', description: 'Full width.' },
     icon: { control: 'select', options: [undefined, ...ICON_NAMES], description: 'Leading icon name.' },
+    detail: {
+      control: 'text',
+      description: 'A second, smaller line under the label: what the action covers. Large size only.',
+    },
     disabled: { control: 'boolean', description: 'Native disabled attribute: dimmed, out of the tab order.' },
     label: { control: 'text', description: 'Story-only text projected inside the button.' },
     onClick: { action: 'onClick', table: { disable: true } },
@@ -97,6 +104,10 @@ export const Text: Story = {
 
 export const WithIcon: Story = {
   args: { size: 'm', variant: 'secondary', icon: 'plus', label: 'Ajouter' },
+};
+
+export const WithDetail: Story = {
+  args: { label: 'Terminer', detail: '9 articles' },
 };
 
 export const Block: Story = {

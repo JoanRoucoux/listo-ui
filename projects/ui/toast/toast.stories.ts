@@ -2,7 +2,7 @@ import { AISLE_KEYS, type Aisle } from '@joanroucoux/listo-ui/aisle-tag';
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { TOAST_WHO_TONES, type ToastWhoTone, UiToast } from './toast';
+import { TOAST_PLACEMENTS, TOAST_WHO_TONES, type ToastPlacement, type ToastWhoTone, UiToast } from './toast';
 
 type ToastArgs = {
   who: string | undefined;
@@ -12,6 +12,7 @@ type ToastArgs = {
   aisle: Aisle | undefined;
   aisleName: string | undefined;
   floating: boolean;
+  placement: ToastPlacement;
   actionLabel: string | undefined;
   closable: boolean;
   closeLabel: string;
@@ -34,29 +35,32 @@ const meta: Meta<ToastArgs> = {
 
 #### When to use
 
-* A household member took or added an item while you are on the list.
-* Undoing what the person just did: set \`actionLabel\` to "Annuler" and listen to \`action\`.
-* A passing message with an optional aisle: the aisle name comes from the aisle list and always shows next to its colour.
+- A household member took or added an item while you are on the list.
+- Undoing what the person just did: set \`actionLabel\` to "Annuler", \`placement\` to "bottom", listen to \`action\` and leave out the close button.
+- A passing message with an optional aisle: the aisle name comes from the aisle list and always shows next to its colour.
 
 #### When not to use
 
-* For a persistent state of the whole list: use the course banner.
-* For a form or sign-in problem: use an alert.
+- For a persistent state of the whole list: use the course banner.
+- For a form or sign-in problem: use an alert.
 
 #### Accessibility
 
-* The element is a live region (\`role="status"\`) that exists before its content is rendered, so a screen reader announces the message politely when it appears.
-* The close button (\`closable\`) is a 44px target named by \`closeLabel\`. Remove the toast yourself on \`closed\`, and after a delay that leaves time to read it.`,
+- The element is a live region (\`role="status"\`) that exists before its content is rendered, so a screen reader announces the message politely when it appears.
+- The close button (\`closable\`) is a 44px target named by \`closeLabel\`. Remove the toast yourself on \`closed\`, and after a delay that leaves time to read it.`,
       },
     },
   },
   decorators: [
     moduleMetadata({ imports: [UiToast] }),
-    (story) => ({ ...story(), template: `<div class="relative h-40">${story().template}</div>` }),
+    (story, { parameters }) => ({
+      ...story(),
+      template: `<div class="relative ${parameters['frame'] ?? 'h-40'}">${story().template}</div>`,
+    }),
   ],
   render: (args) => ({
     props: args,
-    template: `<ui-toast [who]="who" [whoTone]="whoTone" [title]="title" [detail]="detail" [aisle]="aisle" [aisleName]="aisleName" [floating]="floating" [actionLabel]="actionLabel" [closable]="closable" [closeLabel]="closeLabel" (action)="action()" (closed)="closed()" />`,
+    template: `<ui-toast [who]="who" [whoTone]="whoTone" [title]="title" [detail]="detail" [aisle]="aisle" [aisleName]="aisleName" [floating]="floating" [placement]="placement" [actionLabel]="actionLabel" [closable]="closable" [closeLabel]="closeLabel" (action)="action()" (closed)="closed()" />`,
   }),
   args: {
     who: 'Sam',
@@ -66,6 +70,7 @@ const meta: Meta<ToastArgs> = {
     aisle: 'r-frais',
     aisleName: undefined,
     floating: false,
+    placement: 'top',
     actionLabel: undefined,
     closable: true,
     closeLabel: 'Fermer',
@@ -83,8 +88,14 @@ const meta: Meta<ToastArgs> = {
       description: 'Aisle token: draws its dot and name.',
     },
     aisleName: { control: 'text', description: 'Overrides the aisle name.' },
-    floating: { control: 'boolean', description: 'Absolute at the top of the nearest positioned parent.' },
-    actionLabel: { control: 'text', description: 'Shows a 44px outlined button before the close button.' },
+    floating: { control: 'boolean', description: 'Absolute in the nearest positioned parent.' },
+    placement: {
+      control: 'select',
+      options: [...TOAST_PLACEMENTS],
+      description:
+        "News from the others come at the top, the answer to one's own gesture at the bottom, above the tab bar. It leaves the way it came.",
+    },
+    actionLabel: { control: 'text', description: 'Shows a 44px ink button before the close button.' },
     closable: { control: 'boolean', description: 'Shows the close button.' },
     closeLabel: { control: 'text', description: 'Accessible name of the close button.' },
     action: { action: 'action', table: { disable: true } },
@@ -113,6 +124,29 @@ export const Plain: Story = {
 
 export const Floating: Story = {
   args: { floating: true },
+};
+
+export const AtTheBottom: Story = {
+  parameters: { frame: 'h-64' },
+  play: async ({ canvasElement }) => {
+    const toast = await within(canvasElement).findByRole('status');
+
+    await Promise.all(toast.getAnimations().map((animation) => animation.finished));
+
+    const frame = (toast.parentElement?.closest('.relative') as HTMLElement).getBoundingClientRect();
+
+    await expect(Math.round(frame.bottom - toast.getBoundingClientRect().bottom)).toBe(104);
+  },
+  args: {
+    who: undefined,
+    aisle: undefined,
+    title: 'Beurre doux',
+    detail: 'Retiré de la liste',
+    actionLabel: 'Annuler',
+    closable: false,
+    floating: true,
+    placement: 'bottom',
+  },
 };
 
 export const WithAction: Story = {

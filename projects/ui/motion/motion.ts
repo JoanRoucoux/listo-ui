@@ -1,5 +1,5 @@
 export type Motion = {
-  readonly duration: '--dur-micro' | '--dur-short' | '--dur-medium' | '--dur-long' | '--dur-peek';
+  readonly duration: '--dur-micro' | '--dur-short' | '--dur-medium' | '--dur-long' | number;
   readonly easing: '--ease-out' | '--ease-drawer' | '--ease-move';
 };
 
@@ -17,7 +17,10 @@ export function playMotion(element: Element, keyframes: Keyframe[], motion: Moti
   const tokens = view.getComputedStyle(element.ownerDocument.documentElement);
 
   return element.animate(keyframes, {
-    duration: milliseconds(tokens.getPropertyValue(motion.duration).trim()) || 0,
+    duration:
+      typeof motion.duration === 'number'
+        ? motion.duration
+        : milliseconds(tokens.getPropertyValue(motion.duration).trim()) || 0,
     easing: tokens.getPropertyValue(motion.easing).trim() || 'ease-out',
     fill: 'forwards',
   });

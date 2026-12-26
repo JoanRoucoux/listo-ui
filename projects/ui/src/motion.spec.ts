@@ -53,6 +53,14 @@ describe('motion', () => {
     expect(played[0]!.options).toMatchObject({ duration, easing: 'linear' });
   });
 
+  it('takes a duration in milliseconds as it is', () => {
+    allow(false);
+
+    playMotion(element(), FADE, { duration: 180, easing: '--ease-out' });
+
+    expect(played[0]!.options).toMatchObject({ duration: 180 });
+  });
+
   it('plays nothing under reduced motion, nor where nothing can play', () => {
     expect(playMotion(element(), FADE, MOTION)).toBeUndefined();
     allow(true);
@@ -130,7 +138,7 @@ describe('motion', () => {
   });
 
   it.each([
-    ['a floating toast leaves by the top', true, 1],
+    ['a floating toast leaves', true, 1],
     ['a toast in the page just goes', false, 0],
   ])('%s', async (_, floating, count) => {
     allow(false);
@@ -146,5 +154,26 @@ describe('motion', () => {
     expect(document.querySelectorAll('[data-leaving]')).toHaveLength(count);
     played.forEach(({ finish }) => finish());
     await vi.waitFor(() => expect(document.querySelector('[data-leaving]')).toBeNull());
+  });
+
+  it.each([
+    ['top', '0 -24px'],
+    ['bottom', '0 24px'],
+  ])('lets a toast placed at the %s leave the way it came', async (placement, away) => {
+    allow(false);
+    const frames: Keyframe[][] = [];
+    Element.prototype.animate = (keyframes) => {
+      frames.push(keyframes as Keyframe[]);
+      return { finished: Promise.resolve() } as unknown as Animation;
+    };
+    const { fixture } = await render('<ui-toast title="Fait" [placement]="placement" [floating]="true" />', {
+      imports: [UiToast],
+      componentProperties: { placement },
+    });
+    await fixture.whenStable();
+
+    fixture.destroy();
+
+    expect(frames[0]?.[1]).toMatchObject({ translate: away });
   });
 });
