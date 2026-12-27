@@ -2,7 +2,7 @@ import { Component, ElementRef, computed, inject, input } from '@angular/core';
 
 import { type IconName, UiIcon } from '@joanroucoux/listo-ui/icon';
 
-export const BUTTON_VARIANTS = ['primary', 'secondary', 'ink', 'mark', 'danger', 'text'] as const;
+export const BUTTON_VARIANTS = ['primary', 'secondary', 'ink', 'mark', 'danger', 'text', 'danger-text'] as const;
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 
 export const BUTTON_SIZES = ['l', 'm'] as const;
@@ -18,6 +18,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   mark: 'press bg-(--mark) text-(--mark-ink) shadow-(--lift)',
   danger: 'press bg-(--danger) text-(--danger-ink) shadow-(--lift)',
   text: 'bg-transparent text-(--ink)',
+  'danger-text': 'bg-transparent text-(--error)',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -56,11 +57,11 @@ export class UiButton {
 
   protected readonly classes = computed(() => {
     const variant = this.variant();
-    const sizing = variant === 'text' ? TEXT_SIZE_CLASSES : SIZE_CLASSES[this.size()];
+    const sizing = variant.endsWith('text') ? TEXT_SIZE_CLASSES : SIZE_CLASSES[this.size()];
 
     return `${BASE_CLASSES} ${VARIANT_CLASSES[variant]} ${sizing}${this.block() ? ' ' + BLOCK_CLASSES : ''}`;
   });
-  protected readonly iconSize = computed(() => (this.size() === 'l' && this.variant() !== 'text' ? 22 : 18));
+  protected readonly iconSize = computed(() => (this.size() === 'l' && !this.variant().endsWith('text') ? 22 : 18));
 
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

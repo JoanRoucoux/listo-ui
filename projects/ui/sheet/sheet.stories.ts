@@ -128,6 +128,25 @@ export const WithDisabledAction: Story = {
   },
 };
 
+export const WithDangerAction: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <ui-sheet [(open)]="open" [title]="title" [closeLabel]="closeLabel" [maxHeight]="maxHeight" (closed)="closed()">
+        <p class="type-body m-0 mt-(--space-3) pb-(--space-4) text-(--muted)">L'article quitte aussi les recettes.</p>
+        <button ui-button uiSheetActions type="button" [block]="true">Enregistrer</button>
+        <button ui-button uiSheetActions type="button" variant="danger-text" [block]="true">Supprimer l'article</button>
+      </ui-sheet>
+    `,
+  }),
+  args: { title: 'Beurre doux' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByRole('button', { name: "Supprimer l'article" })).toBeVisible();
+  },
+};
+
 export const AsRoute: Story = {
   args: { closeHref: '#liste' },
   play: async ({ canvasElement }) => {

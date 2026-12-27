@@ -66,7 +66,7 @@ type Control = 'grip' | 'up' | 'down';
       ></button>
     }
   `,
-  host: { class: 'inline-flex shrink-0 items-center gap-(--space-1)' },
+  host: { class: 'inline-flex shrink-0 items-center gap-(--space-1)', 'data-sort-handle': '' },
 })
 export class UiSortHandle {
   readonly label = input.required<string>();

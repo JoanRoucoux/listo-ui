@@ -223,6 +223,18 @@ describe('UiSheet', () => {
     expect(screen.getByRole('button', { name: 'Terminer' })).toBeDisabled();
   });
 
+  it('takes a red text action in its footer', async () => {
+    const { container } = await render(
+      '<ui-sheet title="Article"><button ui-button uiSheetActions variant="danger-text">Supprimer</button></ui-sheet>',
+      { imports },
+    );
+
+    const button = screen.getByRole('button', { name: 'Supprimer' });
+
+    expect(container.querySelector('[data-sheet-actions]')).toContainElement(button);
+    expect(button).toHaveClass('bg-transparent', 'text-(--error)', 'h-(--control)');
+  });
+
   it('gives the footer the side padding of the panel', async () => {
     const { container } = await render(
       '<ui-sheet title="Terminer"><button ui-button uiSheetActions>Terminer</button></ui-sheet>',

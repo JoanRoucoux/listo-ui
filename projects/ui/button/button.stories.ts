@@ -24,7 +24,7 @@ const meta: Meta<ButtonArgs> = {
 
 #### When to use
 
-- \`primary\` for the main action of a screen or sheet, \`secondary\` for the alternative next to it, \`ink\` for a strong action that is not "act", \`mark\` for a "done" action, \`danger\` to sign out or to delete for good.
+- \`primary\` for the main action of a screen or sheet, \`secondary\` for the alternative next to it, \`ink\` for a strong action that is not "act", \`mark\` for a "done" action, \`danger\` for the one button that confirms a loss without undo, \`danger-text\` to sign out, remove or delete without making it the heaviest button.
 - With \`detail\` to say what the action covers ("9 articles", "pas à pas"), on a large button.
 - On an \`<a ui-button>\` for navigation that looks like a button.
 
@@ -62,7 +62,7 @@ const meta: Meta<ButtonArgs> = {
       control: 'select',
       options: [...BUTTON_VARIANTS],
       description:
-        'Primary (pink) acts, secondary is outlined, ink is a strong neutral, mark (lime) means done, danger (red) signs out or deletes for good, text is a bare low-emphasis action that ignores the size.',
+        'Primary (pink) acts, secondary is outlined, ink is a strong neutral, mark (lime) means done, danger (red) confirms a loss without undo, text is a bare low-emphasis action and danger-text its red twin: both ignore the size.',
     },
     size: { control: 'select', options: [...BUTTON_SIZES], description: 'Large is 58px, medium is 44px.' },
     block: { control: 'boolean', description: 'Full width.' },
@@ -100,6 +100,10 @@ export const Danger: Story = {
 
 export const Text: Story = {
   args: { variant: 'text', label: 'Plus tard' },
+};
+
+export const DangerText: Story = {
+  args: { variant: 'danger-text', label: "Supprimer l'article" },
 };
 
 export const WithIcon: Story = {

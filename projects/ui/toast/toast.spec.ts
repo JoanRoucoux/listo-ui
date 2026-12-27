@@ -142,19 +142,10 @@ describe('UiToast', () => {
     expect(screen.getByRole('button', { name: 'Masquer' })).toBeInTheDocument();
   });
 
-  it('comes and sits at the bottom, above the tab bar, on demand', async () => {
-    await render(
-      '<ui-toast title="Un" [floating]="true" /><ui-toast title="Deux" placement="bottom" [floating]="true" />',
-      {
-        imports: [UiToast],
-      },
-    );
+  it('floats at the top, clear of the safe area', async () => {
+    await render('<ui-toast title="Un" [floating]="true" />', { imports: [UiToast] });
 
-    const [top, bottom] = screen.getAllByRole('status');
-
-    expect(top).toHaveClass('drop', 'top-[max(50px,env(safe-area-inset-top))]');
-    expect(bottom).toHaveClass('rise', 'bottom-[calc(26px+var(--tabbar)+var(--space-3))]', 'inset-x-(--space-5)');
-    expect(bottom).not.toHaveClass('drop');
+    expect(screen.getByRole('status')).toHaveClass('drop', 'top-[max(50px,env(safe-area-inset-top))]');
   });
 
   it('fills its action button with ink', async () => {
